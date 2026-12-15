@@ -318,7 +318,7 @@ def main():
                 texts.append(fetch(url))
                 names.append(n)
             except Exception as e:
-                print(n + '번 캘린더를 못 읽었어요:', type(e).__name__)
+                print(n + '번 캘린더를 못 읽었어요:', type(e).__name__, getattr(e, 'code', ''))
                 texts.append(None)
                 names.append(n)
         if not names:
