@@ -55,7 +55,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <button id="sound" aria-pressed="false">소리 켜기</button>
     <button id="full">전체 화면</button>
     <button id="calBtn" title="캘린더 일정">일정 확인 중</button>
-    <button id="noticeBtn">알림장</button>
     <button id="openSet">설정</button>
   </div>
 </header>
@@ -87,6 +86,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #ntList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 #ntList li{display:flex;align-items:center;gap:8px}
 #ntList li input{flex:1 1 auto;min-width:0}
+
+.ntsec{margin-bottom:12px}
+.ntsec h3{font-family:Jua;font-weight:400;font-size:19px;margin:0 0 6px;color:var(--c)}
+.ntsec h3 small{font-family:"Gowun Dodum",sans-serif;font-size:14px;color:var(--ink);opacity:.7}
+#noticeBtn.has::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun,#ffd23f);margin-left:6px;vertical-align:middle}
 </style>
 <section class="noticebar" id="noticeBar" aria-label="알림장" hidden></section>
 <style>
@@ -159,7 +163,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .day p{font-size:13px;opacity:.6;text-align:center}
 </style>
 <div class="row2"><div class="views" role="group" aria-label="보기">
-  <button data-v="check">체크하기</button><button data-v="day">오늘 한눈에</button><button data-v="week">일주일</button><button data-v="plan">내 하루 짜기</button>
+  <button data-v="check">체크하기</button><button data-v="plan">내 하루 짜기</button><button type="button" id="noticeBtn">알림장</button><button data-v="day">오늘 한눈에</button><button data-v="week">일주일</button>
 </div><section class="media" id="media" aria-label="미디어 시간"></section></div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="루틴"></nav>
 <section class="notes" id="notes" aria-label="오늘 일정 포스트잇"></section>
@@ -199,7 +203,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
 </style>
 <div class="cheer" id="cheer" role="dialog" aria-modal="true"><div><h2 class="j" id="cheerT"></h2><p id="cheerP"></p><button id="cheerX">고마워!</button></div></div>
 <canvas id="conf"></canvas>
-<dialog id="ntView" aria-labelledby="ntVT"><div class="sh"><h2 id="ntVT">알림장</h2><div class="row"><button class="primary" id="ntVX">닫기</button></div></div><div class="sb" id="ntVB"></div></dialog>
+<dialog id="ntView" aria-labelledby="ntVT"><div class="sh"><h2 id="ntVT">알림장</h2><div class="row"><button class="ghost" id="ntVAdd">여기서 넣기</button><button class="primary" id="ntVX">닫기</button></div></div><div class="sb" id="ntVB"></div></dialog>
 <dialog id="noticeDlg" aria-labelledby="ntT">
   <div class="sh"><h2 id="ntT">알림장 넣기</h2><div class="row"><button class="ghost" id="ntX">닫기</button><button class="primary" id="ntSave">저장</button></div></div>
   <div class="sb">
@@ -883,7 +887,7 @@ const josa=n=>{const c=n.charCodeAt(n.length-1)-0xAC00;return c>=0&&c<11172&&c%2
 window.__boardStep='sel';
 let sel=null,soundOn=false,manual=false,touched=Date.now();
 window.__boardStep='home';
-let home=(()=>{try{return localStorage.getItem('kinBoard.view')||'check'}catch(e){return 'check'}})(),view=home;
+let home=(()=>{try{if(!localStorage.getItem('kinBoard.view2')){localStorage.setItem('kinBoard.view2','1');localStorage.setItem('kinBoard.view','plan')}return localStorage.getItem('kinBoard.view')||'plan'}catch(e){return 'plan'}})(),view=home;
 /* 픽셀 캐릭터: 살림 보드와 같은 그림 */
 const LOOKS=[
  {n:'짧은 머리',h:'#3a2a22',g:["...hhhhhh...","..hhhhhhhh..",".hhhhhhhhhh.",".hssssssssh.",".ssessssess.",".scssmmsscs.","..ssssssss..","...bbbbbb...","..bbbbbbbb..",".kbbbbbbbbk.",".kbbbbbbbbk.","..pppppppp..","..ppp..ppp..","..fff..fff.."]},
@@ -2739,23 +2743,19 @@ window.__boardStep='ntItemsHtml';
 function ntItemsHtml(k,day,n){return `<div class="nti">${n.items.map((it,i)=>`<button type="button" class="nt${it.k==='p'?' par':''}" aria-pressed="${it.d}" data-nk="${esc(k.id)}" data-nd="${day}" data-ni="${i}"><b aria-hidden="true">${it.d?'✔':NT_ICON[it.k]||'•'}</b><span>${esc(it.t)}</span>${it.k==='p'?'<i>어른 확인</i>':''}</button>`).join('')}</div>`}
 window.__boardStep='renderNotice';
 function renderNotice(){
-  const el=$('noticeBar');if(!el||!NT||!NT_ICON)return;
-  const L=ntShown();
-  if(!L.length){el.hidden=true;el.innerHTML=''}
-  else{el.hidden=false;
-    el.innerHTML=L.map(({k,day,n})=>{const done=n.items.filter(i=>i.d).length,all=n.items.length;
-      return `<button type="button" class="ntchip" style="--c:${esc(k.color)}" data-vk="${esc(k.id)}" data-vd="${day}">📒 ${esc(k.name)} 알림장 <small>${esc(ntLabel(day))}</small> <em>${done===all?'다 챙겼어요':all+'개'}</em></button>`}).join('')}
-  const dv=$('ntView');if(dv&&dv.open&&ntVw)ntViewDraw()}
+  const el=$('noticeBar');if(el){el.hidden=true;el.innerHTML=''}
+  const b=$('noticeBtn');if(b){const L=ntShown();b.classList.toggle('has',L.length>0);b.setAttribute('aria-label',L.length?'알림장 '+L.length+'개 있음':'알림장')}
+  const dv=$('ntView');if(dv&&dv.open)ntViewDraw()}
 window.__boardStep='ntViewDraw';
 function ntViewDraw(){
-  const k=S.cfg.kids.find(x=>x.id===ntVw.k),n=(NT[ntVw.k]||{})[ntVw.d];
-  if(!k||!n){try{$('ntView').close()}catch(e){}return}
-  $('ntVT').textContent='📒 '+k.name+' 알림장 · '+ntLabel(ntVw.d);
-  $('ntVB').style.setProperty('--c',k.color);
-  $('ntVB').innerHTML=ntItemsHtml(k,ntVw.d,n)+'<p class="lab">눌러서 챙긴 것을 표시할 수 있어요. 안 해도 괜찮아요.</p>'}
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.ntchip[data-vk]');if(!c)return;
-  ntVw={k:c.dataset.vk,d:c.dataset.vd};ntViewDraw();try{$('ntView').showModal()}catch(er){$('ntView').setAttribute('open','')}});
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='ntVX'){try{$('ntView').close()}catch(er){$('ntView').removeAttribute('open')}}});
+  const L=ntShown();
+  $('ntVB').innerHTML=L.length?L.map(({k,day,n})=>`<section class="ntsec" style="--c:${esc(k.color)}"><h3>📒 ${esc(k.name)} <small>${esc(ntLabel(day))}</small></h3>${ntItemsHtml(k,day,n)}</section>`).join('')+'<p class="lab">눌러서 챙긴 것을 표시할 수 있어요. 안 해도 괜찮아요.</p>'
+    :'<p class="lab">오늘과 다음 등교일 알림장이 아직 없어요. 휴대폰 구글 캘린더에 "해인 / 알림장"처럼 제목을 쓰고 메모 칸에 붙여 넣으면 여기에 떠요.</p>'}
+window.__boardStep='ntViewOpen';
+function ntViewOpen(){ntViewDraw();try{$('ntView').showModal()}catch(er){$('ntView').setAttribute('open','')}}
+document.addEventListener('click',e=>{const t=e.target;if(!t)return;
+  if(t.id==='ntVX'){try{$('ntView').close()}catch(er){$('ntView').removeAttribute('open')}}
+  if(t.id==='ntVAdd'){try{$('ntView').close()}catch(er){$('ntView').removeAttribute('open')}ntOpen()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nt[data-nk]');if(!b)return;
   const n=(NT[b.dataset.nk]||{})[b.dataset.nd];if(!n)return;const it=n.items[+b.dataset.ni];if(!it)return;
   it.d=!it.d;ntSave();renderNotice();
@@ -2779,7 +2779,7 @@ function ntDraw(){
   $('ntDays').innerHTML=[...new Set(D)].map(d=>`<button type="button" class="ntp" aria-pressed="${d===ntDay}" data-ntd="${d}">${esc(ntLabel(d))}</button>`).join('');
   $('ntList').innerHTML=ntItems.length?ntItems.map((it,i)=>`<li><span aria-hidden="true">${NT_ICON[it.k]||'•'}</span><input type="text" value="${esc(it.t)}" data-nti="${i}" aria-label="${NT_NAME[it.k]||'알림'} ${i+1}"><button type="button" class="ghost" data-ntx="${i}" aria-label="${i+1}번 빼기">빼기</button></li>`).join(''):'<li class="lab">아직 넣은 내용이 없어요. 위 칸에 알림장을 붙여 넣고 정리하기를 눌러 주세요.</li>';
   $('ntMsg').textContent=''}
-$('noticeBtn').onclick=ntOpen;
+$('noticeBtn').onclick=ntViewOpen;
 $('ntX').onclick=()=>$('noticeDlg').close();
 $('ntKids').onclick=e=>{const b=e.target.closest('[data-ntk]');if(!b)return;ntKid=b.dataset.ntk;ntLoad();ntDraw()};
 $('ntDays').onclick=e=>{const b=e.target.closest('[data-ntd]');if(!b)return;ntDay=b.dataset.ntd;ntLoad();ntDraw()};
