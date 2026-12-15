@@ -240,6 +240,8 @@ textarea{width:100%;min-height:110px;resize:vertical}
     <section><h3>내 하루 짜기</h3><p class="lab">아이가 자유 시간에 할 일을 직접 골라요. 하면 체력, 스트레스, 피아노·수영·영어·독서·공부 능력치가 바뀌어요. 학년, 퀴즈 방식(모험, 고양이, 낚시, 축구 중 두 가지까지), 방 꾸미기(고양이, 낚시, 기본)는 위 아이들 칸에서 골라요.</p>
       <div class="row"><span class="lab">하루 자유 시간 칸</span><input type="number" id="simSlots" min="1" max="8" style="width:80px" aria-label="하루 자유 시간 칸 수"><span class="lab">개</span></div>
       <div class="row"><span class="lab">퀴즈로 받는 별, 하루 최대</span><input type="number" id="quizStars" min="0" max="20" style="width:80px" aria-label="퀴즈로 받는 별 하루 최대 개수"><span class="lab">개 (퀴즈는 몇 번이든 할 수 있어요)</span></div>
+      <div class="row"><span class="lab">퀴즈 한 판 문제 수</span><input type="number" id="quizLen" min="3" max="15" style="width:80px" aria-label="퀴즈 한 판 문제 수"><span class="lab">개 (3~15)</span></div>
+      <div class="row"><span class="lab">츄르·공, 하루 최대</span><input type="number" id="coinMax" min="5" max="100" style="width:80px" aria-label="츄르와 공 하루 최대 개수"><span class="lab">개</span></div>
       <p class="lab">우리 집 문제: 한 줄에 하나씩 "문제 | 정답 | 틀린 답 | 틀린 답"으로 적으면 '우리 집 시험장'에 나와요. 단원평가 문제를 넣어 보세요.</p>
       <textarea id="quiz" aria-label="우리 집 문제" placeholder="예: 3 × 7 = ? | 21 | 24 | 18"></textarea>
       <div class="row"><button class="ghost" id="resetSim">능력치·모험 기록 처음으로</button></div></section>
@@ -757,6 +759,20 @@ h5.tier{margin:8px 0 2px;font-size:14px;font-family:Jua!important;font-weight:40
 .mtog:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5f22}
 .scene.mhide .mtog{background:linear-gradient(#ffe48a,#ffc94a)}
 @media(max-width:760px){.menu2.mside{top:44px;gap:5px;width:100px}.mside .mg{padding:3px 5px 5px;border-width:2px}.mside .mg h6{font-size:12px}.mside .mgb{gap:4px}.mside .mgb button{font-size:13px;min-height:30px;padding:2px 4px;border-radius:10px;box-shadow:0 2px 0 #8a5f22}.mtog{top:6px;right:6px;min-height:36px;min-width:36px;font-size:15px}}
+/* 영어 대화 퀴즈 */
+.arena.talkA{--bg:#2f6f9f;justify-content:space-between;min-height:90px}
+.tscore{display:grid;justify-items:center;font-size:15px}.tscore b{font-family:Jua;font-size:26px}
+.talkb{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.tl{display:flex;align-items:flex-end;gap:8px}.tl.r{flex-direction:row-reverse}
+.tl .who{font-size:30px;line-height:1}
+.bub{background:#eef6ff;color:#1f2a3a;border-radius:16px 16px 16px 4px;padding:8px 12px;max-width:78%;display:grid;gap:2px;text-align:left}
+.tl.r .bub{background:#fff0f6;border-radius:16px 16px 4px 16px}
+.bub small{font-size:13px;opacity:.7}.bub b{font-family:"Gowun Dodum",sans-serif;font-weight:700;font-size:19px;line-height:1.35}
+.bub i{font-style:normal;font-size:14px;color:#5a6b80}
+
+.qcats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
+.qcats button{font:inherit;font-size:15px;padding:7px 12px;border-radius:999px;border:2px solid #d9dce6;background:#fff;color:#3b3f4f;cursor:pointer}
+.qcats button.on{border-color:#7a5cff;background:#efe9ff;color:#4a32c4;font-weight:700}
 </style>
 <style>
 /* 살림 보드 스타일: 파란 띠, 노란 별, 픽셀 캐릭터, Jua 제목 */
@@ -1100,7 +1116,7 @@ function rtRow(r){return `<div class="rt" data-id="${esc(r.id)}"><div class="row
   <div class="row"><input type="text" class="em" value="${esc(r.endMsg)}" aria-label="마감 안내" placeholder="마감 안내 문구"></div>
   <textarea class="tk" aria-label="할 일">${esc(r.tasks.join('\n'))}</textarea></div>`}
 window.__boardStep='openSet';
-function openSet(){$('cap').value=S.cfg.maxMedia==null?60:+S.cfg.maxMedia||0;$('capW').value=S.cfg.maxMediaW==null?300:+S.cfg.maxMediaW||0;$('mMode').value=MWEEK()?'week':'day';$('mBase').value=MBASE();$('mCarry').value=MCARRY();$('calAll').value=calWords().join(', ');$('calUrl').value=calUrlOf();$('bkMsg').textContent=STORE_OK?'이 기기에 기록이 저장되고 있어요.':'이 화면에서는 기록이 저장되지 않아요. 닫기 전에 기록 저장하기를 눌러 주세요.';$('calInfo').textContent=calInfo();$('simSlots').value=SLOTS();$('quizStars').value=QSTARS();$('quiz').value=S.cfg.quiz||'';$('kidRows').innerHTML=S.cfg.kids.map(kidRow).join('');$('rtRows').innerHTML=S.cfg.routines.map(rtRow).join('');try{$('set').showModal()}catch(e){$('set').setAttribute('open','')}}
+function openSet(){$('cap').value=S.cfg.maxMedia==null?60:+S.cfg.maxMedia||0;$('capW').value=S.cfg.maxMediaW==null?300:+S.cfg.maxMediaW||0;$('mMode').value=MWEEK()?'week':'day';$('mBase').value=MBASE();$('mCarry').value=MCARRY();$('calAll').value=calWords().join(', ');$('calUrl').value=calUrlOf();$('bkMsg').textContent=STORE_OK?'이 기기에 기록이 저장되고 있어요.':'이 화면에서는 기록이 저장되지 않아요. 닫기 전에 기록 저장하기를 눌러 주세요.';$('calInfo').textContent=calInfo();$('simSlots').value=SLOTS();$('quizStars').value=QSTARS();$('quizLen').value=QLEN();$('coinMax').value=COINMAX();$('quiz').value=S.cfg.quiz||'';$('kidRows').innerHTML=S.cfg.kids.map(kidRow).join('');$('rtRows').innerHTML=S.cfg.routines.map(rtRow).join('');try{$('set').showModal()}catch(e){$('set').setAttribute('open','')}}
 $('openSet').onclick=openSet;
 $('setX').onclick=()=>$('set').close();
 $('set').addEventListener('click',e=>{if(e.target.matches('[data-del]'))e.target.closest('[data-id]').remove();const lb=e.target.closest('.looks button');if(lb){lb.parentNode.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===lb);b.setAttribute('aria-pressed',b===lb)})}});
@@ -1110,7 +1126,7 @@ $('addRt').onclick=()=>$('rtRows').insertAdjacentHTML('beforeend',rtRow({id:'r'+
 $('setSave').onclick=()=>{
   const kids=[...$('kidRows').children].map(d=>({id:d.dataset.id,color:d.querySelector('[type=color]').value,name:d.querySelector('[type=text]').value.trim(),cal:d.querySelector('.cc').value,look:(()=>{const b=d.querySelector('.looks .on');return b?+b.dataset.l:undefined})(),grade:+d.querySelector('.gr').value,qmode:d.querySelector('.qm').value,qmode2:d.querySelector('.qm2').value,theme:d.querySelector('.th').value,pics:ROWPIC[d.dataset.id]||{}})).filter(k=>k.name);
   const routines=[...$('rtRows').children].map(d=>({id:d.dataset.id,name:d.querySelector('.nm').value.trim()||'루틴',start:d.querySelector('.st').value||'00:00',end:d.querySelector('.en').value||'23:59',reward:Math.max(0,+d.querySelector('.rw').value||0),kids:(()=>{const all=[...d.querySelectorAll('.who2 input')],on=all.filter(x=>x.checked).map(x=>x.value);return on.length&&on.length<all.length?on:null})(),days:[...d.querySelectorAll('.days input:checked')].map(x=>+x.value),startMsg:d.querySelector('.sm').value.trim(),endMsg:d.querySelector('.em').value.trim(),tasks:d.querySelector('.tk').value.split('\n').map(s=>s.trim()).filter(Boolean)})).sort((a,b)=>a.start.localeCompare(b.start));
-  S.cfg={kids,routines,maxMedia:Math.max(0,+$('cap').value||0),calAll:$('calAll').value.trim(),calUrl:$('calUrl').value.trim(),mediaMode:$('mMode').value,mediaBase:Math.max(0,+$('mBase').value||0),maxMediaW:Math.max(0,+($('capW').value===''?300:$('capW').value)),mediaCarry:Math.max(0,+($('mCarry').value===''?30:$('mCarry').value)),simSlots:Math.max(1,Math.min(8,+$('simSlots').value||5)),simV:2,quizStars:Math.max(0,Math.min(20,+($('quizStars').value===''?3:$('quizStars').value))),quiz:$('quiz').value};save();$('set').close();manual=false;render();
+  S.cfg={kids,routines,maxMedia:Math.max(0,+$('cap').value||0),calAll:$('calAll').value.trim(),calUrl:$('calUrl').value.trim(),mediaMode:$('mMode').value,mediaBase:Math.max(0,+$('mBase').value||0),maxMediaW:Math.max(0,+($('capW').value===''?300:$('capW').value)),mediaCarry:Math.max(0,+($('mCarry').value===''?30:$('mCarry').value)),simSlots:Math.max(1,Math.min(8,+$('simSlots').value||5)),simV:2,quizStars:Math.max(0,Math.min(20,+($('quizStars').value===''?3:$('quizStars').value))),quizLen:Math.max(3,Math.min(15,Math.round(+$('quizLen').value||7))),coinMax:Math.max(5,Math.min(100,Math.round(+$('coinMax').value||30))),quiz:$('quiz').value};save();$('set').close();manual=false;render();
 };
 $('resetToday').onclick=()=>{S.checks={};save();render()};
 $('resetMedia').onclick=()=>{S.media=null;save();render()};
@@ -1391,6 +1407,9 @@ const QPLACE={
  kor:{n:'말랑 버섯 숲',mon:'글자 버섯',art:'shroom',bg:'#1f4a2e'},
  gk:{n:'반짝 지식 탑',mon:'물음표 슬라임',art:'slime',bg:'#22406e'},
  eng:{n:'알파벳 바닷가',mon:'영단어 꽃게',art:'crab',bg:'#1f5f73'},
+ sci:{n:'반짝 실험실',mon:'실험 슬라임',art:'slime',bg:'#24504a'},
+ hist:{n:'옛 궁궐 터',mon:'도깨비 유령',art:'ghost',bg:'#4a2f2a'},
+ soc:{n:'지도 골목',mon:'길 잃은 박쥐',art:'bat',bg:'#3d3a22'},
  own:{n:'우리 집 시험장',mon:'숙제 유령',art:'ghost',bg:'#3a3150'}
 };
 /* 문제: [문제, 정답, 오답, 오답], lo=2학년도 풀 만한 문제 */
@@ -1486,7 +1505,7 @@ window.__boardStep='ownQs';
 function ownQs(){return String(S.cfg.quiz||'').split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(p=>p.length>=3&&p[0]&&p[1]&&p[2])}
 window.__boardStep='makeQ';
 function makeQ(kind,gr){
-  let q;if(kind==='math')q=mathQ(gr);else if(kind==='own')q=pickR(ownQs());else{const b=QB[kind];q=pickR(gr>=4&&Math.random()<.65?b.hi:b.lo)}
+  if(kind==='talk')return talkQ();let q;if(kind==='math')q=mathQ(gr);else if(kind==='own')q=pickR(ownQs());else{const b=QB[kind];q=pickR(gr>=4&&Math.random()<.65?b.hi:b.lo)}
   return {q:q[0],a:q[1],opts:shuf(q.slice(1))}
 }
 /* 초상화: 코드로 그린 캐릭터. 머리 모양은 아이 캐릭터(look)를 따르고, 표정은 상태를 따라요 */
@@ -1883,12 +1902,12 @@ const KGR={'해인':5,'연우':2},KMODE={'해인':'cat','연우':'fish'},KMODE2=
 window.__boardStep='grOf';
 const grOf=k=>{const g=+k.grade;return g>=1&&g<=6?g:(KGR[k.name]||3)};
 window.__boardStep='QMODES';
-const QMODES={battle:['⚔️','퀴즈 모험'],cat:['🐱','고양이 퀴즈'],fish:['🎣','퀴즈 낚시'],soccer:['⚽','축구 퀴즈']};
+const QMODES={battle:['⚔️','퀴즈 모험'],cat:['🐱','고양이 퀴즈'],fish:['🎣','퀴즈 낚시'],soccer:['⚽','축구 퀴즈'],talk:['💬','영어 대화 퀴즈']};
 window.__boardStep='modeOf';
 const modeOf=k=>QMODES[k.qmode]?k.qmode:(KMODE[k.name]||'battle');
 const mode2Of=k=>k.qmode2==='none'?'':QMODES[k.qmode2]?k.qmode2:(KMODE2[k.name]||'');
 window.__boardStep='modesOf';
-const modesOf=k=>{const a=[modeOf(k)],b=mode2Of(k);if(b&&b!==a[0])a.push(b);return a};
+const modesOf=k=>{const a=[modeOf(k)],b=mode2Of(k);if(b&&b!==a[0])a.push(b);if(grOf(k)>=4&&!a.includes('talk'))a.push('talk');return a};
 window.__boardStep='themeOf';
 const themeOf=k=>['cat','fish','basic'].includes(k.theme)?k.theme:(KTHEME[k.name]||'basic');
 const ST0={hp:80,stress:20,piano:0,swim:0,eng:0,book:0,study:0};
@@ -1903,6 +1922,8 @@ function simK(k){S.sim=S.sim||{};const all=S.sim;all[k.id]=all[k.id]||{st:{...ST
   if(S.cfg.qmV<2){S.cfg.kids.forEach(c=>{if(KMODE2[c.name]&&(!c.qmode2||c.qmode2==='none'))c.qmode2=KMODE2[c.name]});S.cfg.qmV=2}
   x.cats=x.cats||{};
   return x}
+window.__boardStep='QLEN';
+const QLEN=()=>{const n=+S.cfg.quizLen;return n>=3&&n<=15?Math.round(n):7};
 window.__boardStep='QSTARS';
 const QSTARS=()=>{const n=S.cfg.quizStars;return n===''||n==null||isNaN(+n)?3:Math.max(0,Math.min(20,+n))};
 window.__boardStep='SLOTS';
@@ -1930,7 +1951,7 @@ window.__boardStep='blockedDay';
 function blockedDay(x,it,day){if(isToday(day))return blocked(x,it);const P=planOf(x,day);return it.once&&P.slots.some(s=>s&&s.a===it.id)?'하루에 한 번만 할 수 있어요':''}
 window.__boardStep='blocked';
 function blocked(x,it){if(it.tired==='stress'&&x.st.stress>=80)return '스트레스가 너무 많아서 지금은 못 해요';if(it.tired==='hp'&&x.st.hp<20)return '힘이 없어서 지금은 못 해요';
-  if(it.once&&x.plan.slots.some(s=>s&&s.a===it.id))return '하루에 한 번만 할 수 있어요';if(it.id==='quest'&&x.st.hp<15)return '힘이 없어서 모험은 내일 가요';return ''}
+  if(it.once&&x.plan.slots.some(s=>s&&s.a===it.id))return '하루에 한 번만 할 수 있어요';if(it.id==='quest'&&x.st.hp<10)return '힘이 없어서 모험은 내일 가요';return ''}
 window.__boardStep='actOf';
 function actOf(a,k){a=ACTS.find(z=>z.id===(LEGACY[a]||a))||ACTS[0];const th=themeOf(k);
   if(a.id==='rest'&&th==='cat')return {...a,n:'냥이랑 낮잠',ic:'🐱'};if(a.id==='rest'&&th==='fish')return {...a,n:'어항 보며 쉬기',ic:'🐠'};
@@ -2138,22 +2159,30 @@ function closePick(){PK=null;try{$('pick').close()}catch(e){$('pick').removeAttr
 /* 퀴즈 */
 let QZ=null;
 window.__boardStep='SUBJ';
-const SUBJ={math:'수학',kor:'국어',eng:'영어',soc:'사회',sci:'과학',gk:'상식',own:'우리 집 문제'};
+const SUBJ={math:'수학',kor:'국어',eng:'영어',soc:'사회',sci:'과학',gk:'상식',own:'우리 집 문제',talk:'영어 대화',hist:'한국사'};
+window.__boardStep='QCATS';
+const QCATS=[['mix','🎲','랜덤'],['eng','🔤','영어'],['hist','🏯','한국사'],['math','➗','수학'],['sci','🔬','과학'],['soc','🗺️','사회'],['gk','💡','상식']];
+window.__boardStep='qcatOf';
+function qcatOf(k){const c=simK(k).qcat;return QCATS.some(x=>x[0]===c)?c:'mix'}
+window.__boardStep='kindsOf';
+function kindsOf(k,c){if(c==='eng')return grOf(k)>=4?['eng','talk']:['eng'];if(c!=='mix')return [c];const l=quizKinds();if(grOf(k)>=4)l.push('talk');return l}
 window.__boardStep='quizKinds';
-function quizKinds(){const l=['math','kor','eng','soc','sci','gk'];if(ownQs().length)l.push('own');return l}
+function quizKinds(){const l=['math','kor','eng','soc','sci','gk','hist'];if(ownQs().length)l.push('own');return l}
+window.__boardStep='qcatBox';
+function qcatBox(k){const c=qcatOf(k);return `어떤 과목을 풀까?</p><div class="qcats">${QCATS.map(([id,e,n])=>`<button type="button" data-qc="${id}"${id===c?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${e} ${n}</button>`).join('')}</div><p class="fb">${c==='mix'?'여러 과목이 골고루 섞여 나와요: '+kindsOf(k,'mix').map(x=>SUBJ[x]).join(', '):c==='eng'&&grOf(k)>=4?'영어 낱말 문제와 영어 대화 문제가 나와요.':SUBJ[c]+' 문제만 나와요.'} 한 판에 ${QLEN()}문제!`}
 window.__boardStep='openQuiz';
 function openQuiz(kid,slot,mode){const k=S.cfg.kids.find(x=>x.id===kid);if(!k)return;PK={k:kid,s:slot};const ms=modesOf(k);
   if(!mode&&ms.length>1){$('pickT').textContent='어떤 퀴즈를 할까?';$('pickB').innerHTML=`<div class="qchoose">${ms.map(m=>`<button data-qm="${m}">${qArt(m)}<b>${QMODES[m][0]} ${QMODES[m][1]}</b><small>${QDESC[m]}</small></button>`).join('')}</div>`;showPick();return}
   mode=ms.includes(mode)?mode:ms[0];PK.m=mode;
   $('pickT').textContent=QTITLE[mode];
-  $('pickB').innerHTML=`<div class="qstart">${qArt(mode)}<p class="qq">${QDESC[mode]}</p><p class="fb">모든 과목이 골고루 섞여 나와요: ${quizKinds().map(c=>SUBJ[c]).join(', ')}<br>한 과목만 골라서 풀 수는 없어요!</p><button class="primary" data-qp="mix">${QGO[mode]}</button></div>`;
+  $('pickB').innerHTML=`<div class="qstart">${qArt(mode)}<p class="qq">${QDESC[mode]}</p><p class="fb">${mode==='talk'?'미나, 준, 리오가 영어로 나누는 짧은 대화를 읽고 물음에 답해요. 답을 고르면 우리말 뜻도 보여 줘요.':qcatBox(k)}</p><button class="primary" data-qp="mix">${QGO[mode]}</button></div>`;
   showPick()}
 window.__boardStep='startQuiz';
 function startQuiz(){const k=S.cfg.kids.find(x=>x.id===PK.k);const m=PK.m||modeOf(k);
-  QZ={k,mode:m,kinds:shuf(quizKinds()),place:pickR(['math','kor','gk','eng']),fish:m==='fish',n:0,max:5,me:3,mon:3,got:[],seen:new Set(),cur:null,ans:null,ok:{},combo:0,right:0,leg:0,coin:0,gf:0,ga:0};
-  if(m==='cat')QZ.cat=drawCat(Math.random()<.2?'r':'c');if(m==='soccer')QZ.opp=pickR(TEAMS);nextQ()}
+  const qc=qcatOf(k);QZ={k,mode:m,kinds:shuf(kindsOf(k,qc)),place:QPLACE[qc]?qc:pickR(['math','kor','gk','eng']),fish:m==='fish',n:0,max:QLEN(),me:3,mon:3,got:[],seen:new Set(),cur:null,ans:null,ok:{},combo:0,right:0,leg:0,coin:0,gf:0,ga:0};
+  if(m==='talk')QZ.kinds=['talk'];if(m==='cat')QZ.cat=drawCat(Math.random()<.2?'r':'c');if(m==='soccer')QZ.opp=pickR(TEAMS);nextQ()}
 window.__boardStep='nextQ';
-function nextQ(){const kind=QZ.kinds[QZ.n%QZ.kinds.length];const deep=QZ.mode!=='battle'&&!QZ.leg&&QZ.n>=2&&QZ.right>=2&&Math.random()<.15;if(deep){QZ.leg=1;if(QZ.mode==='cat')QZ.legCat=drawCat('l')}let q,g=0;do{q=deep?deepQ(kind,grOf(QZ.k)):makeQ(kind,grOf(QZ.k))}while(QZ.seen.has(q.q)&&g++<20);q.deep=deep;q.kind=kind;QZ.seen.add(q.q);QZ.cur=q;QZ.ans=null;QZ.n++;drawQ()}
+function nextQ(){const kind=QZ.kinds[QZ.n%QZ.kinds.length];const deep=QZ.mode!=='battle'&&QZ.mode!=='talk'&&!QZ.leg&&QZ.n>=2&&QZ.right>=2&&Math.random()<.15;if(deep){QZ.leg=1;if(QZ.mode==='cat')QZ.legCat=drawCat('l')}let q,g=0;do{q=deep?deepQ(kind,grOf(QZ.k)):makeQ(kind,grOf(QZ.k))}while(QZ.seen.has(q.q)&&g++<20);q.deep=deep;q.kind=kind;QZ.seen.add(q.q);QZ.cur=q;QZ.ans=null;QZ.n++;drawQ()}
 window.__boardStep='hearts';
 const hearts=(n,max=3)=>'<span class="hs">'+'♥'.repeat(n)+'<s>'+'♥'.repeat(max-n)+'</s></span>';
 window.__boardStep='drawQ';
@@ -2161,13 +2190,16 @@ function drawQ(fb){const z=QZ,P=QPLACE[z.place],k=z.k,q=z.cur,cmb=z.combo>=2?' �
   $('pickT').textContent=z.mode==='fish'?(q.deep?`✨ 레전드 물고기가 나타났어요! 심화 문제`:`🎣 반짝 호수 · ${z.n}번째 던지기${cmb}`)
     :z.mode==='cat'?(q.deep?'✨ 전설의 고양이가 나타났어요! 심화 문제':`🐱 ${z.cat.n}의 문제 · ${z.n}번째${cmb}`)
     :z.mode==='soccer'?(q.deep?'⚡ 골든 찬스! 심화 문제':`⚽ ${z.opp.n}와 경기 · ${z.n}번째 찬스`)
+    :z.mode==='talk'?`💬 영어 대화 · ${z.n}번째${cmb}`
     :`⚔️ ${P.n} · ${z.n}번째 문제`;
   const qe=z.ans==null?'normal':(z.ans===q.a?'happy':'stressed'),face=`<span class="qface">${portrait(k,qe,1)}</span>`;
   let top;
   if(z.mode==='fish')top=`<div class="arena lake${q.deep?' legend':''}">${face}<div class="line"></div><div class="catch">${z.got.map(f=>`<span title="${esc(f.n)}">${fishIcon(f)}</span>`).join('')||'<small>아직 빈 바구니</small>'}</div></div>`;
   else if(z.mode==='cat'){const c=q.deep?z.legCat:z.cat,shy=q.deep&&z.ans!==q.a;top=`<div class="arena alley${q.deep?' legend':''}">${face}<div class="ncatb${z.ans!=null&&z.ans===q.a?' hop':''}">${ncatSVG(c,shy?'shy':'')}<small>${shy?'???':esc(c.n)}</small>${q.deep?'':hearts(Math.min(3,z.right),3)}</div><div class="chus">${CHURU.repeat(Math.min(z.coin,10))}<small>츄르 ${z.coin}개</small></div></div>`}
   else if(z.mode==='soccer')top=`<div class="arena pitchA${q.deep?' legend':''}">${face}<div class="pbox"><div class="scb"><span>${esc(k.name)} FC</span><b>${z.gf} : ${z.ga}</b><span>${z.opp.e} ${esc(z.opp.n)}</span></div>${pitchSVG(z.ans==null?0:z.ans===q.a?1:-1,k.color,z.opp.c)}</div></div>`;
+  else if(z.mode==='talk')top=`<div class="arena talkA">${face}<div class="tscore">맞힌 대화<b>${z.right} / ${z.max}</b></div></div>`+talkBox(q,z.ans!=null);
   else top=`<div class="arena" style="--bg:${P.bg}"><div class="fighter">${face}<small>${esc(k.name)}</small>${hearts(z.me)}</div><b class="vs">VS</b><div class="fighter mon">${pix(P.art)}<small>${esc(P.mon)}</small>${hearts(z.mon)}</div></div>`;
+  if(q.kind==='talk'&&z.mode!=='talk')top+=talkBox(q,z.ans!=null);
   $('pickB').innerHTML=top+`<p class="qq"><span class="subj">${SUBJ[q.kind]||''}</span>${esc(q.q)}</p><div class="opts m-${z.mode}">${q.opts.map((o,i)=>`<button class="op${z.ans!=null?(o===q.a?' right':o===z.ans?' wrong':''):''}" data-op="${i}" ${z.ans!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>`+(fb?`<p class="fb">${fb}</p><button class="primary" data-next>${quizOver()?'결과 보기':'다음 문제'}</button>`:'');
 }
 window.__boardStep='quizOver';
@@ -2182,21 +2214,23 @@ function answer(i){const z=QZ,q=z.cur;if(z.ans!=null)return;z.ans=q.opts[i];cons
     else{z.combo=0;fb=(q.deep?'전설의 고양이가 휙 사라졌어요. ':`${esc(z.cat.n)}: 냐옹… 아쉬워! `)+`정답: <b>${esc(q.a)}</b>`}}
   else if(z.mode==='soccer'){const play=PLAYS[(z.n-1)%PLAYS.length];if(ok){z.gf++;z.right++;z.combo++;let g=q.deep?2:1,extra='';if(z.combo===3){g++;extra=' 🎩 해트트릭! 보너스 공 1개!'}z.coin+=g;fb=`${q.deep?'⚡ 골든 슛':'⚽ '+play} 성공! 골~~! 공 ${g}개를 받았어요.${extra}`}
     else{z.ga++;z.combo=0;fb=`앗, ${esc(jo(z.opp.n,'이','가'))} 공을 뺏어 골을 넣었어요. 정답: <b>${esc(q.a)}</b>`}}
+  else if(z.mode==='talk'){if(ok){z.right++;z.combo++;fb=`💬 정답! 대화를 잘 읽었어요.${z.combo>=3?' 🔥 '+z.combo+'연속!':''}`}else{z.combo=0;fb=`아쉬워! 정답: <b>${esc(q.a)}</b> 대화 밑의 우리말 뜻을 읽어 봐요.`}}
   else{if(ok){z.mon--;fb=`맞았어! ${esc(jo(QPLACE[z.place].mon,'이','가'))} 휘청해요!`}else{z.me--;fb=`아쉬워! 정답: <b>${esc(q.a)}</b>`}}
   drawQ(fb)}
 window.__boardStep='endQuiz';
 function endQuiz(){const z=QZ,k=z.k,x=simK(k);let win,fx,msg,book='';
-  if(z.mode==='fish'){let bon='';if(z.right>=z.max){const f=drawFish('r');z.got.push(f);bon=` 만점 보너스로 ${jo(f.n,'을','를')} 한 마리 더 받았어요!`}z.got.forEach(f=>x.fish[f.n]=(x.fish[f.n]||0)+1);win=z.got.length>=3;fx=win?{study:3,stress:-6,hp:-6}:{study:1,stress:3,hp:-6};msg=`물고기 ${z.got.length}마리를 낚았어요!`+bon;
+  if(z.mode==='fish'){let bon='';if(z.right>=z.max){const f=drawFish('r');z.got.push(f);bon=` 만점 보너스로 ${jo(f.n,'을','를')} 한 마리 더 받았어요!`}z.got.forEach(f=>x.fish[f.n]=(x.fish[f.n]||0)+1);win=z.got.length>=Math.round(z.max*.6);fx=win?{study:3,stress:-6,hp:-4}:{study:1,stress:3,hp:-4};msg=`물고기 ${z.got.length}마리를 낚았어요!`+bon;
     book=`<div class="todayfish">${z.got.map(f=>`<span class="t-${f.t}">${fishIcon(f)}<small><b>${esc(f.n)}</b>${TIER[f.t]}</small></span>`).join('')}</div>`+fishBook(x)}
-  else if(z.mode==='cat'){win=z.right>=3;const perfect=z.right>=z.max;if(perfect)z.coin+=2;const got=giveCoin(x,'churu',z.coin);if(win)x.cats[z.cat.n]=(x.cats[z.cat.n]||0)+1;if(z.met)x.cats[z.met.n]=(x.cats[z.met.n]||0)+1;
-    fx=win?{study:3,stress:-6,hp:-6}:{study:1,stress:3,hp:-6};
+  else if(z.mode==='cat'){win=z.right>=Math.round(z.max*.6);const perfect=z.right>=z.max;if(perfect)z.coin+=2;const got=giveCoin(x,'churu',z.coin);if(win)x.cats[z.cat.n]=(x.cats[z.cat.n]||0)+1;if(z.met)x.cats[z.met.n]=(x.cats[z.met.n]||0)+1;
+    fx=win?{study:3,stress:-6,hp:-4}:{study:1,stress:3,hp:-4};
     msg=(win?`${jo(z.cat.n,'과','와')} 친구가 됐어요! `:'')+(got?`츄르 ${got}개를 받았어요.`:'')+(perfect?' 만점이라 2개를 더 줬어요!':'')+(got<z.coin?' 오늘 받을 수 있는 츄르는 다 받았어요.':'')+(win?'':` 다음엔 ${jo(z.cat.n,'과','와')} 꼭 친구가 되자!`);
     book=(win?catCard(z.cat):'')+catBook(x)}
   else if(z.mode==='soccer'){win=z.gf>z.ga;x.games=(x.games||0)+1;if(win)x.cup=(x.cup||0)+1;const got=giveCoin(x,'ball',z.coin);
-    fx=win?{study:3,swim:1,stress:-6,hp:-8}:{study:1,stress:5,hp:-8};
+    fx=win?{study:3,swim:1,stress:-6,hp:-5}:{study:1,stress:5,hp:-5};
     msg=(win?`${z.gf}:${z.ga}로 ${jo(z.opp.n,'을','를')} 이겼어요!`:`${z.gf}:${z.ga}, 아깝게 졌어요.`)+(got?` 공 ${got}개를 받았어요.`:' 다음 경기에서 골을 넣어 보자!')+(got<z.coin?' 오늘 받을 수 있는 공은 다 받았어요.':'');
     book=soccerBox(x)}
-  else{win=z.mon<=0||(z.me>0&&z.mon<z.me);fx=win?{study:4,stress:-6,hp:-8}:{study:1,stress:6,hp:-8};msg=win?`${jo(QPLACE[z.place].mon,'을','를')} 이겼어요!`:'이번엔 졌지만 다음엔 이길 수 있어!'}
+  else if(z.mode==='talk'){win=z.right>=Math.round(z.max*.6);fx=win?{eng:3,study:2,stress:-5,hp:-4}:{eng:1,stress:3,hp:-4};msg=`영어 대화 ${z.max}개 중 ${z.right}개를 맞혔어요!`+(z.right>=z.max?' 만점이에요!':win?'':' 다음엔 더 맞힐 수 있어!')}
+  else{win=z.mon<=0||(z.me>0&&z.mon<z.me);fx=win?{study:4,stress:-6,hp:-5}:{study:1,stress:6,hp:-5};msg=win?`${jo(QPLACE[z.place].mon,'을','를')} 이겼어요!`:'이번엔 졌지만 다음엔 이길 수 있어!'}
   if(z.ok.eng)fx.eng=(fx.eng||0)+z.ok.eng;if(z.ok.kor)fx.book=(fx.book||0)+z.ok.kor;
   let starOk=false;if(win){x.proudAt=Date.now();x.wins=(x.wins||0)+1;if(!x.qstar||x.qstar.d!==today())x.qstar={d:today(),n:0};if(x.qstar.n<QSTARS()){x.qstar.n++;S.stars[k.id]=(S.stars[k.id]||0)+1;starOk=true}}
   const got=applyFx(x,fx);if(PK.s!=null)markDone(x,PK.s,QMODES[z.mode][0]+' '+msg);save();
@@ -2204,7 +2238,7 @@ function endQuiz(){const z=QZ,k=z.k,x=simK(k);let win,fx,msg,book='';
   $('pickB').innerHTML=`<div class="endpor">${portrait(k,win?'proud':'normal')}</div><p class="qq">${esc(msg)}</p><p class="fb">${starOk?`별 하나를 받았어요! (오늘 퀴즈 별 ${x.qstar.n}/${QSTARS()}) `:win?'오늘 퀴즈 별은 다 받았어요. 능력치는 그대로 늘어요! ':''}${esc(got)}</p>${book}<div class="endbt">${againSlot(k)!=null?`<button data-again>${QAGAIN[z.mode]}</button>`:''}${z.mode==='cat'||z.mode==='soccer'?'<button data-godeco>🛋️ 방 꾸미러 가기</button>':''}<button class="primary" data-fin>좋아!</button></div>`;
   if(win){confetti(k.color);speak(josa(k.name)+', '+msg)}QZ=null}
 window.__boardStep='againSlot';
-function againSlot(k){const x=simK(k);return x.st.hp<15?null:-1}
+function againSlot(k){const x=simK(k);return x.st.hp<10?null:-1}
 window.__boardStep='goSlot';
 function goSlot(k,i){const x=simK(k),s=x.plan.slots[i];if(!s||x.plan.done[i])return;
   if(s.a==='quest'){openQuiz(k.id,i);return}
@@ -2223,7 +2257,7 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   const k=S.cfg.kids.find(x=>x.id===simSel)||S.cfg.kids[0];
   if(b.dataset.sk){simSel=b.dataset.sk;UI={mode:UI.mode,slot:null,day:UI.day,mon:UI.mon};try{localStorage.setItem('kinBoard.simKid',simSel)}catch(x){}renderPlan();return}
   if(dutyClick(b,k)||decoClick(b,k)||libClick(b,k))return;
-  if(b.dataset.quiz){if(simK(k).st.hp<15){simSay('힘이 없어서 퀴즈는 쉬고 나서 하자. 하루 계획에 쉬기를 넣어 봐.',k.id);renderPlan()}else openQuiz(k.id,null);return}
+  if(b.dataset.quiz){if(simK(k).st.hp<10){simSay('힘이 없어서 퀴즈는 쉬고 나서 하자. 하루 계획에 쉬기를 넣어 봐.',k.id);renderPlan()}else openQuiz(k.id,null);return}
   if(b.dataset.fun){UI={mode:b.dataset.fun,slot:null,day:null,mon:0};DECOP=null;renderPlan();return}
   if(b.dataset.mode){UI={mode:b.dataset.mode,slot:null,day:null,mon:0};DU={step:null,days:null};DECOP=null;LB.del=null;renderPlan();return}
   if(b.dataset.day){UI.day=b.dataset.day===today()?null:b.dataset.day;UI.slot=null;if(!UI.day)UI.mon=0;renderPlan();return}
@@ -2237,6 +2271,7 @@ $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(OUT){if(b.dataset.oc!=null){outChoose(+b.dataset.oc);return}if(b.hasAttribute('data-ohome')||b.id==='pickX'){outHome();return}return}
   if(b.id==='pickX'){quitQuiz();closePick();return}
   if(b.dataset.qm){openQuiz(PK.k,PK.s,b.dataset.qm);return}
+  if(b.dataset.qc){const kk=S.cfg.kids.find(x=>x.id===PK.k);if(kk){simK(kk).qcat=b.dataset.qc;save();openQuiz(PK.k,PK.s,PK.m)}return}
   if(b.dataset.qp){startQuiz();return}
   if(b.hasAttribute('data-godeco')){UI={mode:'deco',slot:null,day:null,mon:0};closePick();return}
   if(b.dataset.op!=null&&QZ){answer(+b.dataset.op);return}
@@ -2516,21 +2551,21 @@ function pitchSVG(st,cA,cB){const stripes=[0,1,2,3,4,5].map(i=>`<rect x="${i*50}
     <circle cx="110" cy="40" r="8" fill="${cA}" stroke="#fff" stroke-width="2"/><circle cx="96" cy="72" r="8" fill="${cA}" stroke="#fff" stroke-width="2"/><circle cx="196" cy="38" r="8" fill="${cB}" stroke="#fff" stroke-width="2"/><circle cx="206" cy="74" r="8" fill="${cB}" stroke="#fff" stroke-width="2"/><circle cx="284" cy="55" r="8" fill="${cB}" stroke="#ffd23f" stroke-width="2"/><circle cx="16" cy="55" r="8" fill="${cA}" stroke="#ffd23f" stroke-width="2"/>
     <g class="pball ${anim}" style="--bx:${150-bx}px"><svg x="${bx-9}" y="46" width="18" height="18" viewBox="0 0 40 40">${BALL.replace(/<\/?svg[^>]*>/g,'')}</svg></g></svg>`}
 window.__boardStep='QDESC';
-const QDESC={battle:'몬스터마다 다른 과목 문제를 내요.',cat:'동네 고양이가 문제를 내요. 맞히면 츄르를 받아요!',fish:'미끼마다 다른 과목 문제가 걸려요.',soccer:'맞히면 골! 넣은 골만큼 공을 받아요.'};
+const QDESC={battle:'몬스터마다 다른 과목 문제를 내요.',cat:'동네 고양이가 문제를 내요. 맞히면 츄르를 받아요!',fish:'미끼마다 다른 과목 문제가 걸려요.',soccer:'맞히면 골! 넣은 골만큼 공을 받아요.',talk:'친구들이 영어로 이야기해요. 대화를 읽고 답을 찾아요!'};
 window.__boardStep='QGO';
-const QGO={battle:'모험 시작',cat:'골목으로 가기',fish:'낚싯대 던지기',soccer:'킥오프!'};
+const QGO={battle:'모험 시작',cat:'골목으로 가기',fish:'낚싯대 던지기',soccer:'킥오프!',talk:'대화 읽으러 가기'};
 window.__boardStep='QTITLE';
-const QTITLE={battle:'퀴즈 모험을 떠나요!',cat:'골목 고양이를 만나러 가요!',fish:'반짝 호수에서 퀴즈 낚시!',soccer:'퀴즈 축구 경기를 해요!'};
+const QTITLE={battle:'퀴즈 모험을 떠나요!',cat:'골목 고양이를 만나러 가요!',fish:'반짝 호수에서 퀴즈 낚시!',soccer:'퀴즈 축구 경기를 해요!',talk:'영어 대화 퀴즈를 풀어요!'};
 window.__boardStep='QAGAIN';
-const QAGAIN={battle:'한 판 더!',cat:'다른 고양이 만나기',fish:'한 번 더 낚시!',soccer:'한 경기 더!'};
+const QAGAIN={battle:'한 판 더!',cat:'다른 고양이 만나기',fish:'한 번 더 낚시!',soccer:'한 경기 더!',talk:'대화 더 읽기'};
 window.__boardStep='qArt';
-function qArt(m){return m==='cat'?ncatSVG(NCATS[0]):m==='fish'?pix('fish',{b:'#9fd3ff'}):m==='soccer'?BALL:pix('slime')}
+function qArt(m){return m==='talk'?TALKART:m==='cat'?ncatSVG(NCATS[0]):m==='fish'?pix('fish',{b:'#9fd3ff'}):m==='soccer'?BALL:pix('slime')}
 window.__boardStep='qbtn';
 function qbtn(k){const ms=modesOf(k);return ms.length>1?'<span>🎯</span>퀴즈 놀이':`<span>${QMODES[ms[0]][0]}</span>${QMODES[ms[0]][1]}`}
 window.__boardStep='COINMAX';
-const COINMAX=20;
+const COINMAX=()=>{const n=+S.cfg.coinMax;return n>=5&&n<=100?Math.round(n):30};
 window.__boardStep='coinLeft';
-function coinLeft(x){if(!x.coin||x.coin.d!==today())x.coin={d:today(),n:0};return Math.max(0,COINMAX-x.coin.n)}
+function coinLeft(x){if(!x.coin||x.coin.d!==today())x.coin={d:today(),n:0};return Math.max(0,COINMAX()-x.coin.n)}
 window.__boardStep='giveCoin';
 function giveCoin(x,cur,n){const g=Math.min(n,coinLeft(x));x.coin.n+=g;if(cur==='churu')x.churu=(x.churu||0)+g;else x.balls=(x.balls||0)+g;return g}
 window.__boardStep='showPick';
@@ -2692,6 +2727,133 @@ function menu2(k){const ms=modesOf(k),qt=ms.length>1?'퀴즈 놀이':QMODES[ms[0
     ['상태창',`<button data-mode="book" class="${on('book')}">기록장</button>`]];
   const g=([h,b])=>`<div class="mg"><h6>${h}</h6><div class="mgb">${b}</div></div>`;
   return `<nav class="menu2 mside L" aria-label="계획과 공부">${G.slice(0,2).map(g).join('')}</nav><nav class="menu2 mside R" aria-label="휴식과 상태창">${G.slice(2).map(g).join('')}</nav>${tog}`}
+window.__boardStep='TALK';
+const TALK=[
+{"l": [["👧", "미나", "What time is it now?"], ["👦", "준", "It's ten to four."], ["👧", "미나", "Oh no! My piano lesson starts at four."]], "tr": ["지금 몇 시야?", "4시 10분 전이야.", "이런! 내 피아노 수업이 4시에 시작해."], "q": "미나의 피아노 수업은 몇 시에 시작하나요?", "a": "4시", "o": ["3시 50분", "10시"]},
+{"l": [["👦", "준", "How much is this cap?"], ["🧑‍💼", "점원", "It's twelve dollars."], ["👦", "준", "Can I have a blue one?"], ["🧑‍💼", "점원", "Sure. Here you are."]], "tr": ["이 모자 얼마예요?", "12달러예요.", "파란색으로 주실 수 있나요?", "그럼요. 여기 있어요."], "q": "준이 사려는 모자는 얼마인가요?", "a": "12달러", "o": ["20달러", "2달러"]},
+{"l": [["👩‍🏫", "박 선생님", "Where is Leo today?"], ["👧", "미나", "He's at home. He has a cold."]], "tr": ["리오는 오늘 어디 있니?", "집에 있어요. 감기에 걸렸어요."], "q": "리오가 학교에 오지 않은 까닭은?", "a": "감기에 걸려서", "o": ["여행을 가서", "늦잠을 자서"]},
+{"l": [["👧", "미나", "What did you do last weekend?"], ["👦", "준", "I went to the beach with my family. I swam in the sea."]], "tr": ["지난 주말에 뭐 했어?", "가족이랑 바닷가에 갔어. 바다에서 수영했어."], "q": "준은 지난 주말에 무엇을 했나요?", "a": "가족과 바닷가에 갔다", "o": ["수영장에서 수업을 들었다", "집에서 책을 읽었다"]},
+{"l": [["👦", "준", "Whose bag is this?"], ["👧", "미나", "It's Leo's. His name is on it."]], "tr": ["이거 누구 가방이야?", "리오 거야. 이름이 쓰여 있어."], "q": "이 가방은 누구의 것인가요?", "a": "리오", "o": ["준", "미나"]},
+{"l": [["🧒", "리오", "Do you want to play soccer after school?"], ["👧", "미나", "Sorry, I can't. I have to go to the dentist."]], "tr": ["방과 후에 축구할래?", "미안, 못 해. 치과에 가야 해."], "q": "미나가 축구를 할 수 없는 까닭은?", "a": "치과에 가야 해서", "o": ["숙제가 많아서", "다리를 다쳐서"]},
+{"l": [["👧", "미나", "Which is bigger, a cat or a tiger?"], ["👦", "준", "A tiger, of course!"], ["🐱", "코코", "Meow... but I'm cuter."]], "tr": ["고양이랑 호랑이 중에 뭐가 더 커?", "당연히 호랑이지!", "야옹… 그래도 내가 더 귀여워."], "q": "고양이 코코는 자기가 어떻다고 했나요?", "a": "더 귀엽다", "o": ["더 크다", "더 빠르다"]},
+{"l": [["🧑‍💼", "점원", "May I help you?"], ["👧", "미나", "Yes, please. I'm looking for a gift for my mom."], ["🧑‍💼", "점원", "How about these flowers?"]], "tr": ["도와드릴까요?", "네. 엄마께 드릴 선물을 찾고 있어요.", "이 꽃은 어때요?"], "q": "미나는 무엇을 찾고 있나요?", "a": "엄마께 드릴 선물", "o": ["잃어버린 지갑", "꽃 이름"]},
+{"l": [["👦", "준", "How's the weather in Busan?"], ["🧒", "리오", "It's sunny and warm."], ["👦", "준", "Lucky you! It's snowing here."]], "tr": ["부산 날씨는 어때?", "맑고 따뜻해.", "좋겠다! 여기는 눈이 와."], "q": "준이 있는 곳의 날씨는 어떤가요?", "a": "눈이 온다", "o": ["맑고 따뜻하다", "비가 온다"]},
+{"l": [["👩‍🏫", "박 선생님", "Who is the tallest in our class?"], ["👧", "미나", "Jun is. He's 150 centimeters tall."]], "tr": ["우리 반에서 누가 제일 키가 크지?", "준이요. 150센티미터예요."], "q": "반에서 가장 키가 큰 사람은 누구인가요?", "a": "준", "o": ["미나", "리오"]},
+{"l": [["👧", "미나", "Excuse me. Where is the library?"], ["🧓", "아저씨", "Go straight and turn left. It's next to the bank."]], "tr": ["실례합니다. 도서관이 어디예요?", "쭉 가서 왼쪽으로 돌아. 은행 옆에 있어."], "q": "도서관은 어디에 있나요?", "a": "은행 옆", "o": ["우체국 앞", "학교 뒤"]},
+{"l": [["🧒", "리오", "What are you going to do this summer?"], ["👧", "미나", "I'm going to visit my grandma in Jeju."]], "tr": ["이번 여름에 뭐 할 거야?", "제주에 계신 할머니 댁에 갈 거야."], "q": "미나는 이번 여름에 무엇을 할 건가요?", "a": "제주 할머니 댁에 간다", "o": ["수영을 배운다", "캠프에 간다"]},
+{"l": [["👦", "준", "Can you help me with my homework?"], ["👧", "미나", "Sure. What subject?"], ["👦", "준", "Math. It's too hard for me."]], "tr": ["숙제 좀 도와줄 수 있어?", "그럼. 무슨 과목?", "수학. 나한테 너무 어려워."], "q": "준이 도와 달라고 한 과목은 무엇인가요?", "a": "수학", "o": ["영어", "과학"]},
+{"l": [["👨", "아빠", "Did you feed Coco?"], ["👧", "미나", "Yes, I did. I gave her fish this morning."], ["🐱", "코코", "Meow! More, please."]], "tr": ["코코 밥 줬니?", "네, 줬어요. 아침에 생선을 줬어요.", "야옹! 더 주세요."], "q": "미나는 아침에 코코에게 무엇을 주었나요?", "a": "생선", "o": ["우유", "고기"]},
+{"l": [["👧", "미나", "What's your favorite subject?"], ["🧒", "리오", "I like P.E. because I like to run."]], "tr": ["제일 좋아하는 과목이 뭐야?", "체육. 달리는 걸 좋아하거든."], "q": "리오가 체육을 좋아하는 까닭은?", "a": "달리기를 좋아해서", "o": ["선생님이 좋아서", "쉬워서"]},
+{"l": [["👦", "준", "How often do you practice the piano?"], ["👧", "미나", "Three times a week."]], "tr": ["피아노 얼마나 자주 연습해?", "일주일에 세 번."], "q": "미나는 피아노를 얼마나 자주 연습하나요?", "a": "일주일에 세 번", "o": ["하루에 세 번", "한 달에 세 번"]},
+{"l": [["🧒", "리오", "I'm so hungry."], ["👧", "미나", "Let's eat some sandwiches. I made them."], ["🧒", "리오", "Thanks! They look delicious."]], "tr": ["나 너무 배고파.", "샌드위치 먹자. 내가 만들었어.", "고마워! 맛있어 보여."], "q": "샌드위치는 누가 만들었나요?", "a": "미나", "o": ["리오", "엄마"]},
+{"l": [["👩‍🏫", "박 선생님", "Jun, please be quiet in the library."], ["👦", "준", "Sorry. I'll be quiet."]], "tr": ["준아, 도서관에서는 조용히 하렴.", "죄송해요. 조용히 할게요."], "q": "박 선생님은 준에게 무엇을 부탁했나요?", "a": "도서관에서 조용히 하기", "o": ["책 돌려주기", "줄 서기"]},
+{"l": [["👧", "미나", "When is your birthday?"], ["👦", "준", "It's May fifth. It's Children's Day, too!"]], "tr": ["네 생일은 언제야?", "5월 5일이야. 어린이날이기도 해!"], "q": "준의 생일은 언제인가요?", "a": "5월 5일", "o": ["5월 15일", "3월 5일"]},
+{"l": [["👦", "준", "What's wrong?"], ["👧", "미나", "I lost my umbrella."], ["👦", "준", "Don't worry. We can share mine."]], "tr": ["무슨 일이야?", "우산을 잃어버렸어.", "걱정 마. 내 거 같이 쓰자."], "q": "준은 미나에게 무엇을 하자고 했나요?", "a": "우산을 같이 쓰자", "o": ["새 우산을 사자", "우산을 찾으러 가자"]},
+{"l": [["🧒", "리오", "Is this your pencil case?"], ["👧", "미나", "No, it isn't. Mine is pink."]], "tr": ["이거 네 필통이야?", "아니. 내 건 분홍색이야."], "q": "미나의 필통은 무슨 색인가요?", "a": "분홍색", "o": ["파란색", "검은색"]},
+{"l": [["👧", "미나", "How was the movie?"], ["👦", "준", "It was boring. I fell asleep!"]], "tr": ["영화 어땠어?", "지루했어. 잠들어 버렸어!"], "q": "준은 영화가 어땠다고 했나요?", "a": "지루했다", "o": ["무서웠다", "재미있었다"]},
+{"l": [["🧑‍💼", "점원", "What would you like?"], ["🧒", "리오", "I'd like a cheese pizza and orange juice, please."]], "tr": ["뭘 드릴까요?", "치즈 피자랑 오렌지 주스 주세요."], "q": "리오가 주문하지 않은 것은?", "a": "콜라", "o": ["치즈 피자", "오렌지 주스"]},
+{"l": [["👧", "미나", "Why are you wearing a coat?"], ["👦", "준", "Because I feel cold. I think I have a fever."]], "tr": ["왜 코트를 입고 있어?", "추워서. 열이 나는 것 같아."], "q": "준이 코트를 입은 까닭은?", "a": "추워서", "o": ["멋있어 보이려고", "비가 와서"]},
+{"l": [["👩‍🏫", "박 선생님", "Who wants to read the next page?"], ["👧", "미나", "Me! Can I read it?"], ["👩‍🏫", "박 선생님", "Of course. Go ahead."]], "tr": ["다음 쪽 읽고 싶은 사람?", "저요! 제가 읽어도 돼요?", "물론이지. 읽어 보렴."], "q": "다음 쪽을 읽게 된 사람은 누구인가요?", "a": "미나", "o": ["준", "리오"]},
+{"l": [["👦", "준", "How do you go to school?"], ["🧒", "리오", "I usually walk. But today I came by bus because it rained."]], "tr": ["학교에 어떻게 가?", "보통 걸어가. 그런데 오늘은 비가 와서 버스를 타고 왔어."], "q": "리오는 오늘 어떻게 학교에 왔나요?", "a": "버스를 타고", "o": ["걸어서", "자전거를 타고"]},
+{"l": [["👧", "미나", "Look at the cat on the roof!"], ["👦", "준", "Is it Coco?"], ["👧", "미나", "No. Coco has a white tail. That cat has a black tail."]], "tr": ["지붕 위에 고양이 좀 봐!", "코코야?", "아니. 코코는 꼬리가 하얀데, 저 고양이는 꼬리가 까매."], "q": "코코의 꼬리는 무슨 색인가요?", "a": "흰색", "o": ["검은색", "노란색"]},
+{"l": [["🧒", "리오", "What does your mom do?"], ["👧", "미나", "She's a nurse. She works at a hospital."]], "tr": ["너희 엄마는 무슨 일을 하셔?", "간호사셔. 병원에서 일하셔."], "q": "미나 엄마의 직업은 무엇인가요?", "a": "간호사", "o": ["의사", "선생님"]},
+{"l": [["👦", "준", "Let's meet at the park at two."], ["👧", "미나", "Two is too early. How about three?"], ["👦", "준", "OK. See you then."]], "tr": ["2시에 공원에서 만나자.", "2시는 너무 일러. 3시는 어때?", "좋아. 그때 보자."], "q": "둘은 몇 시에 만나기로 했나요?", "a": "3시", "o": ["2시", "1시"]},
+{"l": [["👧", "미나", "I can't find my phone."], ["👨", "아빠", "Did you check your bag?"], ["👧", "미나", "Oh, here it is! Thanks, Dad."]], "tr": ["휴대폰을 못 찾겠어요.", "가방은 봤니?", "아, 여기 있어요! 고마워요, 아빠."], "q": "휴대폰은 어디에 있었나요?", "a": "가방 안", "o": ["책상 위", "침대 밑"]},
+{"l": [["👩‍🏫", "박 선생님", "What should we do to save water?"], ["👦", "준", "We should turn off the water when we brush our teeth."]], "tr": ["물을 아끼려면 어떻게 해야 할까?", "양치할 때 물을 잠가야 해요."], "q": "준이 말한 물을 아끼는 방법은?", "a": "양치할 때 물을 잠근다", "o": ["샤워를 짧게 한다", "빗물을 모은다"]},
+{"l": [["🧒", "리오", "Which season do you like?"], ["👧", "미나", "I like winter. I can make a snowman."]], "tr": ["어느 계절을 좋아해?", "겨울을 좋아해. 눈사람을 만들 수 있거든."], "q": "미나가 겨울을 좋아하는 까닭은?", "a": "눈사람을 만들 수 있어서", "o": ["스키를 탈 수 있어서", "방학이 길어서"]},
+{"l": [["👦", "준", "I have a big test tomorrow."], ["👧", "미나", "______"]], "tr": ["내일 중요한 시험이 있어.", "(행운을 빌어!)"], "q": "빈칸에 들어갈 미나의 말로 알맞은 것은?", "a": "Good luck!", "o": ["Happy birthday!", "Nice to meet you."]},
+{"l": [["👧", "미나", "Thank you for the present."], ["🧒", "리오", "______"]], "tr": ["선물 고마워.", "(천만에.)"], "q": "빈칸에 들어갈 리오의 말로 알맞은 것은?", "a": "You're welcome.", "o": ["I'm sorry.", "Good night."]},
+{"l": [["👦", "준", "Can I borrow your eraser?"], ["👧", "미나", "______"]], "tr": ["지우개 좀 빌려도 돼?", "(그럼. 여기 있어.)"], "q": "빈칸에 들어갈 미나의 말로 알맞은 것은?", "a": "Sure. Here you are.", "o": ["I'm eleven years old.", "It's Monday."]},
+{"l": [["🧒", "리오", "I fell down and hurt my knee."], ["👧", "미나", "______"]], "tr": ["넘어져서 무릎을 다쳤어.", "(저런, 안됐다. 괜찮아?)"], "q": "빈칸에 들어갈 미나의 말로 알맞은 것은?", "a": "That's too bad. Are you OK?", "o": ["Great! Well done!", "Let's go shopping."]}];
+// ===== 영어 대화 퀴즈: 등장인물의 영어 대화를 읽고 답을 찾아요 =====
+function talkQ(){const t=pickR(TALK);return {q:t.q,a:t.a,opts:shuf([t.a].concat(t.o)),lines:t.l,tr:t.tr}}
+window.__boardStep='talkBox';
+function talkBox(q,show){return `<div class="talkb">${q.lines.map((l,i)=>`<div class="tl${i%2?' r':''}"><span class="who" aria-hidden="true">${l[0]}</span><div class="bub"><small>${esc(l[1])}</small><b lang="en">${esc(l[2])}</b>${show?`<i>${esc(q.tr[i]||'')}</i>`:''}</div></div>`).join('')}</div>`}
+window.__boardStep='TALKART';
+const TALKART='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="38" height="26" rx="10" fill="#7cc4ff"/><path d="M14 34 l-4 10 12 -10z" fill="#7cc4ff"/><text x="23" y="27" font-size="14" text-anchor="middle" font-family="Jua,sans-serif" fill="#fff">Hi!</text><rect x="22" y="30" width="38" height="24" rx="10" fill="#ffb3cf"/><path d="M50 54 l4 8 -12 -8z" fill="#ffb3cf"/><text x="41" y="47" font-size="12" text-anchor="middle" font-family="Jua,sans-serif" fill="#fff">안녕!</text></svg>';
+QB.hist={lo:[
+ ['한글을 만든 임금은?','세종대왕','이순신','단군왕검'],['세종대왕이 만든 우리 글자는?','한글','한자','알파벳'],
+ ['거북선을 만든 장군은?','이순신','세종대왕','강감찬'],['우리나라를 처음 세웠다고 전해지는 사람은?','단군왕검','주몽','왕건'],
+ ['단군 이야기에서 쑥과 마늘을 먹고 사람이 된 동물은?','곰','호랑이','토끼'],['신라 사람들이 별을 살피던 곳은?','첨성대','경복궁','석굴암'],
+ ['조선을 세운 뒤 가장 먼저 지은 궁궐은?','경복궁','불국사','첨성대'],['10월 9일, 한글을 기리는 날은?','한글날','개천절','광복절'],
+ ['10월 3일, 우리나라가 처음 세워진 것을 기리는 날은?','개천절','한글날','현충일'],['8월 15일, 나라를 되찾은 것을 기리는 날은?','광복절','제헌절','개천절'],
+ ['3월 1일, 독립 만세를 외친 것을 기리는 날은?','삼일절','광복절','한글날'],['독립 만세 운동에 앞장선 여학생은?','유관순','신사임당','선덕여왕'],
+ ['5만 원 지폐에 그려진 사람은?','신사임당','세종대왕','이순신'],['만 원 지폐에 그려진 사람은?','세종대왕','이순신','유관순'],
+ ['100원 동전에 그려진 사람은?','이순신','세종대왕','유관순'],['옛날 아이들이 글을 배우던 곳은?','서당','시장','궁궐'],
+ ['고구려, 백제, 신라 세 나라가 있던 때는?','삼국 시대','조선 시대','고려 시대'],['영어 이름 코리아는 어느 나라 이름에서 왔을까?','고려','조선','신라'],
+ ['다보탑과 석가탑이 있는 신라의 절은?','불국사','경복궁','첨성대'],['신라의 왕관은 무엇으로 만들었을까?','금','나무','돌'],
+ ['활을 아주 잘 쏘았다는, 고구려를 세운 사람은?','주몽','왕건','이성계'],['세종대왕 때 비가 온 양을 재던 기구는?','측우기','거북선','첨성대'],
+ ['옛날 임금이 사는 큰 집을 무엇이라 할까?','궁궐','서당','초가집'],['볏짚으로 지붕을 덮은 옛날 집은?','초가집','기와집','아파트']],
+hi:[
+ ['한글의 처음 이름은?','훈민정음','동의보감','직지심체요절'],['이순신 장군이 전쟁 중에 쓴 일기는?','난중일기','열하일기','백범일지'],
+ ['장영실이 만든, 스스로 소리를 내어 시간을 알리는 물시계는?','자격루','앙부일구','측우기'],['해 그림자로 시간을 재던 조선의 해시계는?','앙부일구','자격루','혼천의'],
+ ['허준이 쓴 의학책은?','동의보감','난중일기','목민심서'],['정조가 수원에 쌓은 성은?','수원 화성','남한산성','북한산성'],
+ ['정약용이 무거운 돌을 들어 올리려고 만든 기계는?','거중기','측우기','혼천의'],['땅을 크게 넓힌 고구려의 왕은?','광개토대왕','세종대왕','태조 왕건'],
+ ['살수에서 수나라 군대를 크게 물리친 고구려 장군은?','을지문덕','강감찬','계백'],['귀주에서 거란군을 크게 물리친 고려 장군은?','강감찬','을지문덕','이순신'],
+ ['황산벌에서 신라군과 싸운 백제 장군은?','계백','김유신','을지문덕'],['삼국 통일에 큰 힘을 보탠 신라 장군은?','김유신','계백','강감찬'],
+ ['우리 역사에서 처음 여왕이 된 사람은?','선덕여왕','진성여왕','신사임당'],['지금 남아 있는 금속 활자 책 가운데 가장 오래된 책은?','직지심체요절','팔만대장경','동의보감'],
+ ['고려 사람들이 만든 푸른빛 도자기는?','고려청자','백자','옹기'],['청해진을 세워 바다를 지킨 신라 사람은?','장보고','최무선','왕건'],
+ ['고려 때 화약을 만들어 왜구를 물리친 사람은?','최무선','장영실','장보고'],['백제를 세운 사람은?','온조','주몽','박혁거세'],
+ ['신라를 세운 사람은?','박혁거세','온조','주몽'],['발해를 세운 사람은?','대조영','왕건','궁예'],
+ ['조선에서 글을 배우고 관리가 되던 높은 신분은?','양반','상민','천민'],['1919년 3월 1일에 일어난 독립운동은?','3·1 운동','6·25 전쟁','동학 농민 운동'],
+ ['중국 상하이에 세운 우리나라의 임시 정부는?','대한민국 임시 정부','조선 총독부','고려 정부'],['하얼빈에서 이토 히로부미를 저격한 독립운동가는?','안중근','윤봉길','김구'],
+ ['상하이 훙커우 공원에서 일본군 행사장에 폭탄을 던진 독립운동가는?','윤봉길','안중근','유관순'],['백범일지를 쓴 독립운동가는?','김구','안창호','윤봉길'],
+ ['1950년 6월 25일에 시작된 전쟁은?','6·25 전쟁','임진왜란','병자호란'],['1592년 일본이 조선에 쳐들어온 전쟁은?','임진왜란','병자호란','6·25 전쟁'],
+ ['청나라가 쳐들어와 인조가 남한산성으로 피한 전쟁은?','병자호란','임진왜란','귀주 대첩'],['고려의 도읍(수도)은?','개경','한양','경주'],
+ ['조선의 도읍(수도)은?','한양','개경','경주'],['신라의 도읍(수도)이 있던 곳은 지금의 어디일까?','경주','평양','공주'],
+ ['몽골이 쳐들어왔을 때 고려가 부처님의 힘으로 이겨 내려고 새긴 것은?','팔만대장경','직지심체요절','훈민정음'],['세종대왕 때 학자들이 모여 연구하던 곳은?','집현전','성균관','서당'],
+ ['조선에서 가장 높은 나라의 교육 기관은?','성균관','집현전','서당'],['서당, 씨름처럼 사람들의 생활 모습을 그린 김홍도의 그림은?','풍속화','산수화','민화'],
+ ['녹두장군이라 불리며 동학 농민 운동을 이끈 사람은?','전봉준','김옥균','안중근'],['1945년 8월 15일, 우리나라가 일본에서 벗어난 일은?','광복','개항','통일'],
+ ['대한민국 정부가 세워진 해는?','1948년','1945년','1950년'],['흥선 대원군이 다시 지은 조선의 궁궐은?','경복궁','덕수궁','창경궁']]};
+QB.sci.lo.push(
+ ['개구리 새끼의 이름은?','올챙이','애벌레','병아리'],['닭의 새끼는?','병아리','올챙이','송아지'],['식물이 물을 빨아들이는 부분은?','뿌리','꽃','열매'],
+ ['낮에 하늘에서 빛과 열을 주는 것은?','태양','달','구름'],['고래는 무엇으로 숨을 쉴까?','폐','아가미','지느러미'],['소리를 듣는 몸의 부분은?','귀','코','눈'],
+ ['냄새를 맡는 몸의 부분은?','코','귀','손'],['나무에서 열매가 열리기 전에 먼저 피는 것은?','꽃','뿌리','줄기'],['바닷물의 맛은?','짜다','달다','시다'],
+ ['비가 온 뒤 하늘에 생기는 일곱 빛깔 띠는?','무지개','번개','안개'],['여름에 비가 많이 오는 때를 무엇이라 할까?','장마','황사','가뭄'],
+ ['둥근 공 모양에 가까운 우리가 사는 별은?','지구','달','태양'],['알을 낳는 동물은?','닭','강아지','고양이'],['고무풍선을 문지르면 머리카락이 붙는 까닭은?','정전기','자석','바람']);
+QB.sci.hi.push(
+ ['식물 잎의 뒷면에서 물이 수증기로 빠져나가는 일은?','증산 작용','광합성','응결'],['우리 몸에서 음식물을 잘게 부수고 소화액과 섞는 주머니 모양 기관은?','위','폐','콩팥'],
+ ['산소를 받아들이고 이산화 탄소를 내보내는 기관은?','폐','심장','간'],['몸속의 노폐물을 걸러 오줌을 만드는 기관은?','콩팥','위','심장'],
+ ['물질이 산소와 만나 빛과 열을 내며 타는 일은?','연소','용해','응결'],['초에 불을 붙일 때 꼭 필요한 기체는?','산소','이산화 탄소','질소'],
+ ['전기가 흐르는 길을 무엇이라 할까?','전기 회로','전도','대류'],['전구 두 개를 한 줄로 이은 연결은?','직렬연결','병렬연결','대류'],
+ ['볼록 렌즈로 햇빛을 모으면 생기는 일은?','한 점이 밝고 뜨거워진다','빛이 사라진다','물이 언다'],['빛이 물과 공기의 경계에서 꺾이는 일은?','굴절','반사','증발'],
+ ['지구가 스스로 한 바퀴 도는 데 걸리는 시간은?','약 하루','약 한 달','약 1년'],['달이 차고 기우는 모양 가운데 둥근 달은?','보름달','초승달','그믐달'],
+ ['지층에 남아 있는 옛날 생물의 흔적은?','화석','결정','퇴적'],['화산이 터질 때 나오는 뜨거운 액체 물질은?','용암','빙하','석회수'],
+ ['페놀프탈레인 용액을 붉게 만드는 용액은?','염기성','산성','중성'],['물체의 무게를 재는 도구는?','저울','온도계','자'],
+ ['생태계에서 죽은 생물을 썩게 하는 생물은?','분해자','생산자','소비자'],['적혈구가 하는 일은?','산소를 나른다','소리를 듣는다','음식을 부순다']);
+QB.eng.lo.push(
+ ['"banana"는 무슨 뜻?','바나나','포도','딸기'],['"yellow"는 무슨 색?','노란색','파란색','초록색'],['"five"는 숫자 몇?','5','4','6'],
+ ['"아빠"는 영어로?','dad','mom','baby'],['"bird"는 무슨 뜻?','새','벌','개미'],['"happy"는 무슨 뜻?','행복한','슬픈','배고픈'],
+ ['"Good night"은 언제 하는 말?','잘 자','안녕, 반가워','고마워'],['"pencil"은 무슨 뜻?','연필','지우개','가방'],['"blue"는 무슨 색?','파란색','빨간색','노란색'],
+ ['"hot"의 반대말은?','cold','big','fast'],['"ten"은 숫자 몇?','10','2','8'],['"milk"는 무슨 뜻?','우유','주스','물'],
+ ['"run"은 무슨 뜻?','달리다','먹다','자다'],['"school"은 무슨 뜻?','학교','병원','공원']);
+QB.eng.hi.push(
+ ['"Sunday"는 무슨 요일?','일요일','월요일','토요일'],['"eat"의 과거형은?','ate','eated','eaten'],['"Can I help you?"는 무슨 뜻?','도와 드릴까요?','같이 놀래?','몇 살이니?'],
+ ['"What\'s your name?"에 알맞은 대답은?','I\'m Mina.','I\'m fine.','It\'s red.'],['"How are you?"에 알맞은 대답은?','I\'m good, thanks.','I\'m ten.','It\'s Monday.'],
+ ['"tall"의 반대말은?','short','long','slow'],['"spring"은 무슨 계절?','봄','여름','겨울'],['"Don\'t run."은 무슨 뜻?','뛰지 마.','같이 뛰자.','잘 뛰었어.'],
+ ['"umbrella"는 무슨 뜻?','우산','모자','장갑'],['"fastest"는 무슨 뜻?','가장 빠른','더 느린','빠르게'],['"August"는 몇 월?','8월','4월','10월'],
+ ['"I\'m hungry."는 무슨 뜻?','나 배고파.','나 졸려.','나 신나.'],['"Let\'s play soccer."는 무슨 뜻?','축구하자.','축구가 싫어.','축구를 봤어.'],['"How much is it?"는 무엇을 묻는 말?','값','나이','날씨']);
+QB.soc.lo.push(
+ ['책을 빌려 읽을 수 있는 곳은?','도서관','우체국','소방서'],['도둑을 잡고 우리를 지켜 주는 곳은?','경찰서','도서관','시장'],['돈을 맡기거나 찾는 곳은?','은행','병원','학교'],
+ ['쓰레기를 종류별로 나누어 버리는 일은?','분리수거','대청소','장보기'],['정월 대보름에 부럼을 깨는 까닭은?','이를 튼튼하게 하려고','배가 고파서','소리를 내려고'],
+ ['설날에 웃어른께 드리는 큰절은?','세배','악수','경례'],['추석은 음력 몇 월 며칠일까?','8월 15일','1월 1일','5월 5일'],['5월 5일은 무슨 날?','어린이날','어버이날','스승의 날'],
+ ['엄마의 언니나 여동생을 부르는 말은?','이모','고모','삼촌'],['아빠의 누나나 여동생을 부르는 말은?','고모','이모','숙모']);
+QB.soc.hi.push(
+ ['지도에서 세로로 그은, 경도를 나타내는 선은?','경선','위선','등고선'],['지도에서 높이가 같은 곳을 이은 선은?','등고선','위선','경선'],
+ ['실제 거리를 지도에 줄여 나타낸 비율은?','축척','방위','기호'],['나라의 주인이 국민이라는 생각은?','민주주의','독재','왕정'],
+ ['법에 따라 나라 살림을 맡아 하는 곳은?','정부','국회','법원'],['선거의 네 원칙이 아닌 것은?','공개 선거','보통 선거','비밀 선거'],
+ ['남한에서 가장 긴 강은?','낙동강','한강','금강'],['우리나라 땅이 3면이 바다인 지형을 무엇이라 할까?','반도','섬','대륙'],
+ ['국민이 꼭 해야 하는 의무가 아닌 것은?','여행의 의무','납세의 의무','국방의 의무'],['물건을 만드는 일을 하는 곳을 크게 무엇이라 할까?','생산','소비','저축']);
+QB.gk.lo.push(
+ ['일주일은 며칠?','7일','5일','10일'],['하루는 몇 시간?','24시간','12시간','60시간'],['경찰을 부를 때 거는 번호는?','112','119','114'],
+ ['사과를 반으로 나누면 몇 조각?','2조각','3조각','4조각'],['계절은 모두 몇 개?','4개','3개','5개'],['눈이 오는 계절은?','겨울','여름','봄'],
+ ['기린의 가장 큰 특징은?','긴 목','긴 코','긴 꼬리'],['코가 아주 긴 동물은?','코끼리','하마','기린'],['피아노 건반은 무슨 색 두 가지?','흰색과 검은색','빨간색과 파란색','노란색과 초록색'],
+ ['축구 경기에서 손을 써도 되는 선수는?','골키퍼','공격수','수비수']);
+QB.gk.hi.push(
+ ['올림픽은 몇 년마다 열릴까?','4년','2년','5년'],['세계에서 가장 넓은 대륙은?','아시아','아프리카','유럽'],['세계에서 가장 높은 산은?','에베레스트산','한라산','백두산'],
+ ['한반도에서 가장 높은 산은?','백두산','한라산','지리산'],['1년은 몇 개월?','12개월','10개월','24개월'],['빛과 소리 가운데 더 빠른 것은?','빛','소리','둘이 같다'],
+ ['축구 한 팀은 경기장에 몇 명이 나갈까?','11명','9명','5명'],['영국의 수도는?','런던','파리','로마'],['프랑스의 수도는?','파리','런던','베를린'],
+ ['피라미드가 유명한 나라는?','이집트','중국','브라질'],['사람 몸에서 가장 큰 기관(겉을 덮는 것)은?','피부','심장','뇌'],['물은 몇 도에서 끓을까? (보통 때)','100도','50도','0도']);
 // ===== 알림장 (하이클래스 알림장 붙여 넣기) =====
 var NKEY='kinBoard.notice';
 var NT=(()=>{try{return JSON.parse(localStorage.getItem(NKEY)||'{}')||{}}catch(e){return {}}})();
