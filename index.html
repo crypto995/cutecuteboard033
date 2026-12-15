@@ -1115,7 +1115,7 @@ const DEFCAL={'해인':'9','연우':'10'};
 window.__boardStep='kcal';
 function kcal(k){return k.cal!=null?String(k.cal):DEFCAL[k.name]||''}
 window.__boardStep='calWords';
-function calWords(){return String(S.cfg.calAll==null?'🥽':S.cfg.calAll).split(/[,，]/).map(s=>s.trim()).filter(Boolean)}
+function calWords(){const a=String(S.cfg.calAll==null?'🥽':S.cfg.calAll).split(/[,，]/).map(s=>s.trim()).filter(Boolean);if(!a.includes('아이들'))a.push('아이들');return a}
 window.__boardStep='ymd';
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 window.__boardStep='hhmm';
@@ -1137,11 +1137,11 @@ function calEvents(){
     if(!e||e.status==='cancelled')return;const t=String(e.summary||'').trim();if(!t)return;
     const m=t.match(/^([^/]{1,15})\/\s*(.*)$/);
     let kids=S.cfg.kids.filter(k=>k.name&&t.includes(k.name));
-    const other=!kids.length&&!!m;
+    const other=!kids.length&&!!m&&!words.some(w=>m[1].includes(w));
     if(!kids.length&&!other&&e.colorId)kids=S.cfg.kids.filter(k=>kcal(k)&&kcal(k)===String(e.colorId));
     if(!kids.length&&!other&&words.some(w=>t.includes(w)))kids=S.cfg.kids.slice();
     if(!kids.length)return;
-    const title=m&&S.cfg.kids.some(k=>m[1].includes(k.name))&&m[2].trim()?m[2].trim():t;
+    const title=m&&(S.cfg.kids.some(k=>m[1].includes(k.name))||words.some(w=>m[1].includes(w)))&&m[2].trim()?m[2].trim():t;
     const base={id:e.id,title,kids:kids.map(k=>k.id)},s=e.start||{},en=e.end||{};
     if(s.dateTime){const a=new Date(s.dateTime),b=new Date(en.dateTime||s.dateTime);if(isNaN(a))return;
       out.push({...base,date:ymd(a),start:hhmm(a),end:!isNaN(b)&&ymd(b)===ymd(a)&&+b>+a?hhmm(b):'',all:false})}
@@ -1182,9 +1182,9 @@ function calErr(err){
   calSt=c;render();
 }
 window.__boardStep='DEF_CALURL';
-const DEF_CALURL='';
+const DEF_CALURL='events.json';
 window.__boardStep='calUrlOf';
-function calUrlOf(){return String(S.cfg.calUrl==null?DEF_CALURL:S.cfg.calUrl).trim()}
+function calUrlOf(){const v=S.cfg.calUrl;return String(v==null||v===''||/script\.google\.com/.test(v)?DEF_CALURL:v).trim()}
 window.__boardStep='urlLoad';
 function urlLoad(){
   const u=calUrlOf();if(!u||typeof fetch!=='function'){calSrc=null;calSt=CAL.at?'ok':'none';renderCal();return}
