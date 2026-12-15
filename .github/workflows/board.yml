@@ -28,6 +28,10 @@ jobs:
         env:
           ICAL_URL: ${{ secrets.ICAL_URL }}
           ICAL_URL_2: ${{ secrets.ICAL_URL_2 }}
+          CALANDER_URL: ${{ secrets.CALANDER_URL }}
+          CALENDAR_URL: ${{ secrets.CALENDAR_URL }}
+          CALANDAR_URL: ${{ secrets.CALANDAR_URL }}
+          CALENDER_URL: ${{ secrets.CALENDER_URL }}
           KID_WORDS: 해인,연우,아이들,🥽
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |

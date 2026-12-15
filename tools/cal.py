@@ -310,10 +310,12 @@ def main():
         names = [str(i + 1) for i in range(len(texts))]
     else:
         texts, names = [], []
-        for n, key in (('1', 'ICAL_URL'), ('2', 'ICAL_URL_2')):
+        for n, key in (('1', 'ICAL_URL'), ('2', 'ICAL_URL_2'), ('3', 'CALANDER_URL'), ('3', 'CALENDAR_URL'), ('3', 'CALANDAR_URL'), ('3', 'CALENDER_URL')):
             url = os.environ.get(key, '').strip()
             if not url:
                 continue
+            if n == '3':
+                print('3번은 비밀값', key, '에서 읽어요')
             try:
                 texts.append(fetch(url))
                 names.append(n)
