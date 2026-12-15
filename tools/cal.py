@@ -317,6 +317,9 @@ def main():
             try:
                 texts.append(fetch(url))
                 names.append(n)
+                low = url.lower()
+                which = '그룹(가족 등) 캘린더' if 'group.calendar.google.com' in low else '개인 기본 캘린더' if ('%40gmail.com' in low or '@gmail.com' in low) else '다른 캘린더'
+                print(n + '번 주소:', which, '/ 일정 전체', texts[-1].count('BEGIN:VEVENT'), '개')
             except Exception as e:
                 print(n + '번 캘린더를 못 읽었어요:', type(e).__name__, getattr(e, 'code', ''))
                 kind = ('비밀 주소' if '/private-' in url else '공개 주소' if '/public/' in url else '구글 캘린더 iCal 주소 모양이 아님')
