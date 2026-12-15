@@ -319,6 +319,8 @@ def main():
                 names.append(n)
             except Exception as e:
                 print(n + '번 캘린더를 못 읽었어요:', type(e).__name__, getattr(e, 'code', ''))
+                kind = ('비밀 주소' if '/private-' in url else '공개 주소' if '/public/' in url else '구글 캘린더 iCal 주소 모양이 아님')
+                print(n + '번 주소 모양:', kind, '/ .ics로 끝남' if url.endswith('.ics') else '/ .ics로 안 끝남')
                 texts.append(None)
                 names.append(n)
         if not names:
