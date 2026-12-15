@@ -268,35 +268,64 @@ def previous(wk):
         return None
 
 
+def fetch(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'routine-board'})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        text = r.read().decode('utf-8', 'replace')
+    if 'BEGIN:VCALENDAR' not in text:
+        raise ValueError('not ical')
+    return text
+
+
 def main():
     dest = sys.argv[1]
     now = dt.datetime.now(TZ)
-    url = os.environ.get('ICAL_URL', '').strip()
+    ws = (now.date() - dt.timedelta(days=now.weekday())).isoformat()
     if len(sys.argv) > 2:
-        with open(sys.argv[2], encoding='utf-8') as f:
-            text = f.read()
-    elif url:
-        try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'routine-board'})
-            with urllib.request.urlopen(req, timeout=40) as r:
-                text = r.read().decode('utf-8', 'replace')
-            if 'BEGIN:VCALENDAR' not in text:
-                raise ValueError('not ical')
-        except Exception as e:
-            print('캘린더를 못 읽었어요:', type(e).__name__)
-            text = None
+        texts = []
+        for path in sys.argv[2:]:
+            with open(path, encoding='utf-8') as f:
+                texts.append(f.read())
+        names = [str(i + 1) for i in range(len(texts))]
     else:
-        print('ICAL_URL 비밀값이 아직 없어요.')
-        text = None
-    if text is None:
-        ws = (now.date() - dt.timedelta(days=now.weekday())).isoformat()
+        texts, names = [], []
+        for n, key in (('1', 'ICAL_URL'), ('2', 'ICAL_URL_2')):
+            url = os.environ.get(key, '').strip()
+            if not url:
+                continue
+            try:
+                texts.append(fetch(url))
+                names.append(n)
+            except Exception as e:
+                print(n + '번 캘린더를 못 읽었어요:', type(e).__name__)
+                texts.append(None)
+                names.append(n)
+        if not names:
+            print('ICAL_URL 비밀값이 아직 없어요.')
+    good = [(n, t) for n, t in zip(names, texts) if t is not None]
+    if not good:
         res = previous(ws) or {'wk': ws, 'at': 0, 'events': []}
         res['err'] = 'no_calendar'
     else:
-        res = build(text, now)
+        res = {'wk': ws, 'at': int(now.timestamp() * 1000), 'events': []}
+        seen = set()
+        for n, t in good:
+            part = build(t, now)
+            print(n + '번 캘린더에서 이번 주 아이 일정', len(part['events']), '개')
+            for e in part['events']:
+                st = e['start'].get('dateTime') or e['start'].get('date')
+                k1, k2 = e['id'], (e['summary'], st)
+                if k1 in seen or k2 in seen:
+                    continue
+                seen.add(k1)
+                seen.add(k2)
+                res['events'].append(e)
+        res['events'].sort(key=lambda x: x['start'].get('dateTime') or x['start'].get('date'))
+        if len(good) < len(names):
+            res['err'] = 'partial'
     with open(dest, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False)
-    print('이번 주 아이 일정', len(res['events']), '개')
+    print('합쳐서 이번 주 아이 일정', len(res['events']), '개')
 
 
 if __name__ == '__main__':

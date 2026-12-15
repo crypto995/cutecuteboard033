@@ -27,6 +27,7 @@ jobs:
       - name: 이번 주 아이 일정 고르기
         env:
           ICAL_URL: ${{ secrets.ICAL_URL }}
+          ICAL_URL_2: ${{ secrets.ICAL_URL_2 }}
           KID_WORDS: 해인,연우,아이들,🥽
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
