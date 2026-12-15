@@ -2738,22 +2738,28 @@ function ntShown(){
   for(const k of S.cfg.kids){const m=NT[k.id]||{};
     for(const day of Object.keys(m).sort()){if(day>=today&&day<=next&&m[day].items&&m[day].items.length)r.push({k,day,n:m[day]})}}
   return r}
-var ntVw=null;
+var ntVw=null,ntVk='';
+window.__boardStep='ntMe';
+function ntMe(){const ks=S.cfg.kids;const id=(typeof simSel!=='undefined'&&ks.some(k=>k.id===simSel))?simSel:(ks[0]||{}).id;return id}
 window.__boardStep='ntItemsHtml';
 function ntItemsHtml(k,day,n){return `<div class="nti">${n.items.map((it,i)=>`<button type="button" class="nt${it.k==='p'?' par':''}" aria-pressed="${it.d}" data-nk="${esc(k.id)}" data-nd="${day}" data-ni="${i}"><b aria-hidden="true">${it.d?'✔':NT_ICON[it.k]||'•'}</b><span>${esc(it.t)}</span>${it.k==='p'?'<i>어른 확인</i>':''}</button>`).join('')}</div>`}
 window.__boardStep='renderNotice';
 function renderNotice(){
   const el=$('noticeBar');if(el){el.hidden=true;el.innerHTML=''}
-  const b=$('noticeBtn');if(b){const L=ntShown();b.classList.toggle('has',L.length>0);b.setAttribute('aria-label',L.length?'알림장 '+L.length+'개 있음':'알림장')}
+  const b=$('noticeBtn');if(b){const me=ntMe(),L=ntShown().filter(x=>x.k.id===me);b.classList.toggle('has',L.length>0);b.setAttribute('aria-label',L.length?'알림장 '+L.length+'개 있음':'알림장')}
   const dv=$('ntView');if(dv&&dv.open)ntViewDraw()}
 window.__boardStep='ntViewDraw';
 function ntViewDraw(){
-  const L=ntShown();
-  $('ntVB').innerHTML=L.length?L.map(({k,day,n})=>`<section class="ntsec" style="--c:${esc(k.color)}"><h3>📒 ${esc(k.name)} <small>${esc(ntLabel(day))}</small></h3>${ntItemsHtml(k,day,n)}</section>`).join('')+'<p class="lab">눌러서 챙긴 것을 표시할 수 있어요. 안 해도 괜찮아요.</p>'
-    :'<p class="lab">오늘과 다음 등교일 알림장이 아직 없어요. 휴대폰 구글 캘린더에 "해인 / 알림장"처럼 제목을 쓰고 메모 칸에 붙여 넣으면 여기에 떠요.</p>'}
+  const ks=S.cfg.kids;if(!ks.some(k=>k.id===ntVk))ntVk=ntMe();
+  const me=ntMe(),order=ks.slice().sort((a,b)=>(b.id===me)-(a.id===me));
+  const L=ntShown().filter(x=>x.k.id===ntVk);
+  const chips=ks.length>1?`<div class="row" role="group" aria-label="누구 알림장">${order.map(k=>`<button type="button" class="ntp" style="--c:${esc(k.color)}" aria-pressed="${k.id===ntVk}" data-vk2="${esc(k.id)}">${esc(k.name)}</button>`).join('')}</div>`:'';
+  $('ntVB').innerHTML=chips+(L.length?L.map(({k,day,n})=>`<section class="ntsec" style="--c:${esc(k.color)}"><h3>📒 ${esc(k.name)} <small>${esc(ntLabel(day))}</small></h3>${ntItemsHtml(k,day,n)}</section>`).join('')+'<p class="lab">눌러서 챙긴 것을 표시할 수 있어요. 안 해도 괜찮아요.</p>'
+    :'<p class="lab">오늘과 다음 등교일 알림장이 아직 없어요. 휴대폰 구글 캘린더에 "해인 / 알림장"처럼 제목을 쓰고 메모 칸에 붙여 넣으면 여기에 떠요.</p>')}
 window.__boardStep='ntViewOpen';
-function ntViewOpen(){ntViewDraw();try{$('ntView').showModal()}catch(er){$('ntView').setAttribute('open','')}}
+function ntViewOpen(){ntVk=ntMe();ntViewDraw();try{$('ntView').showModal()}catch(er){$('ntView').setAttribute('open','')}}
 document.addEventListener('click',e=>{const t=e.target;if(!t)return;
+  const c=t.closest&&t.closest('[data-vk2]');if(c){ntVk=c.dataset.vk2;ntViewDraw();return}
   if(t.id==='ntVX'){try{$('ntView').close()}catch(er){$('ntView').removeAttribute('open')}}
   if(t.id==='ntVAdd'){try{$('ntView').close()}catch(er){$('ntView').removeAttribute('open')}ntOpen()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nt[data-nk]');if(!b)return;
