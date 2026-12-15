@@ -1191,7 +1191,7 @@ function urlLoad(){
   calSt=CAL.at?calSt:'load';calWk=wkKey();
   fetch(u+(u.indexOf('?')>=0?'&':'?')+'fmt=json&t='+Date.now(),{credentials:'omit',cache:'no-store'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
-  .then(t=>{let j=null;try{j=JSON.parse(t)}catch(e){}if(!j||!Array.isArray(j.events))throw new Error(/families\.google|<html/i.test(t)?'구글이 이 주소를 막았어요':'Apps Script 코드를 새 버전으로 배포했는지 봐 주세요');if(j.wk&&j.wk!==calWk)calWk=j.wk;calTake(j.events,j.at)})
+  .then(t=>{let j=null;try{j=JSON.parse(t)}catch(e){}if(!j||!Array.isArray(j.events))throw new Error(/families\.google|<html/i.test(t)?'구글이 이 주소를 막았어요':'Apps Script 코드를 새 버전으로 배포했는지 봐 주세요');if(j.wk&&j.wk!==calWk)calWk=j.wk;calTake(j.events,j.at);if(typeof ntCal==='function')ntCal(j.notes)})
   .catch(e=>calErr({code:'url_error',message:String(e&&e.message||e)}));
 }
 /* 태블릿: Apps Script */
@@ -2775,6 +2775,27 @@ $('ntSave').onclick=()=>{
   const old=ntYmd(new Date(Date.now()-7*864e5));
   for(const k of Object.keys(NT))for(const d of Object.keys(NT[k]))if(d<old)delete NT[k][d];
   ntSave();renderNotice();$('noticeDlg').close()};
+// 휴대폰 구글 캘린더에서 온 알림장 (제목에 '알림장', 메모 칸에 내용)
+function ntCal(notes){
+  if(!Array.isArray(notes)||!S||!S.cfg||!S.cfg.kids)return;
+  const today=ntYmd(new Date()),want={};
+  for(const n of notes){if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(n.day||''))continue;
+    const title=String(n.title||'');let ks=S.cfg.kids.filter(k=>k.name&&title.includes(k.name));
+    if(!ks.length)ks=S.cfg.kids;
+    let items=ntParse(n.text||'');if(!items.length&&n.text)items=[{t:String(n.text).slice(0,160),k:ntKind(n.text),d:false}];
+    for(const k of ks){const m=want[k.id]=want[k.id]||{};m[n.day]=(m[n.day]||[]).concat(items.map(x=>Object.assign({},x)))}}
+  let ch=false;
+  for(const k of S.cfg.kids){const m=NT[k.id]=NT[k.id]||{},w=want[k.id]||{};
+    for(const day of new Set(Object.keys(m).concat(Object.keys(w)))){
+      if(day<today&&!w[day])continue;
+      const n=m[day]||{items:[]},old=(n.items||[]).filter(i=>i.c),keep=(n.items||[]).filter(i=>!i.c);
+      const seen=new Set(),ci=[];
+      for(const it of (w[day]||[])){if(seen.has(it.t))continue;seen.add(it.t);const o=old.find(x=>x.t===it.t);ci.push(Object.assign(it,{c:1,d:o?!!o.d:false}))}
+      const same=ci.length===old.length&&ci.every((x,i)=>x.t===old[i].t);
+      if(same)continue;ch=true;
+      const items=ci.concat(keep);
+      if(items.length)m[day]={items,at:Date.now()};else delete m[day]}}
+  if(ch){ntSave();renderNotice()}}
 window.__boardStep='첫 화면 그리기';
 render();
 window.__boardOK=1;

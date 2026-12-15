@@ -2,9 +2,11 @@
 
 - 주소는 GitHub 저장소의 Actions 비밀값 ICAL_URL에서만 읽어요. 화면이나 기록에 주소를 찍지 않아요.
 - 제목에 아이 이름이나 KID_WORDS에 있는 단어가 들어간 일정만 남겨요. 나머지 일정은 저장하지 않아요.
+- 제목에 '알림장'이 들어간 일정은 메모 칸 글을 notes로 따로 담아요. 보드의 알림장 칸에 떠요.
 - 바깥 라이브러리 없이 파이썬 기본 기능만 써요.
 """
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -14,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo('Asia/Seoul')
 WORDS = [w.strip() for w in os.environ.get('KID_WORDS', '해인,연우,아이들,🥽').split(',') if w.strip()]
+NOTE_WORD = '알림장'
 PAGE = os.environ.get('PAGE_URL', '').rstrip('/')
 DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
 
@@ -26,6 +29,13 @@ def unfold(text):
         else:
             out.append(ln)
     return out
+
+
+def plain(v):
+    v = re.sub(r'(?i)<br\s*/?>|</p>|</div>|</li>', '\n', v)
+    v = re.sub(r'(?i)<li[^>]*>', '\n- ', v)
+    v = re.sub(r'<[^>]+>', '', v)
+    return html.unescape(v)
 
 
 def unescape(v):
@@ -214,10 +224,12 @@ def build(text, now):
                 moved[(uid, t if a else t.replace(second=0, microsecond=0))] = True
             except ValueError:
                 pass
-    out = []
+    out, notes = [], []
+    nlo, nhi = today - dt.timedelta(days=1), today + dt.timedelta(days=11)
     for e in evs:
         title = unescape(first(e, 'SUMMARY', ({}, ''))[1]).strip()
-        if not title or not any(w in title for w in WORDS):
+        is_note = NOTE_WORD in title
+        if not title or not (is_note or any(w in title for w in WORDS)):
             continue
         if first(e, 'DTSTART') is None:
             continue
@@ -233,7 +245,7 @@ def build(text, now):
                 span = duration(first(e, 'DURATION')[1]) or dt.timedelta(hours=1)
             else:
                 span = dt.timedelta(days=1) if allday else dt.timedelta(0)
-            occ, allday = occurrences(e, lo, we)
+            occ, allday = occurrences(e, nlo if is_note else lo, nhi if is_note else we)
         except (ValueError, KeyError):
             continue
         is_override = first(e, 'RECURRENCE-ID') is not None
@@ -242,6 +254,14 @@ def build(text, now):
             if not is_override and (uid, key) in moved:
                 continue
             if cancelled:
+                continue
+            if is_note:
+                day = s if allday else s.date()
+                if nlo <= day < nhi:
+                    text = plain(unescape(first(e, 'DESCRIPTION', ({}, ''))[1])).strip()
+                    if not text:
+                        text = re.sub(r'^.*?알림장\s*[:：/-]?\s*', '', title).strip()
+                    notes.append({'id': f'{uid}|{day.isoformat()}', 'title': title, 'day': day.isoformat(), 'text': text[:3000]})
                 continue
             en = s + span
             if allday:
@@ -254,7 +274,8 @@ def build(text, now):
                 st, ed, k = {'dateTime': s.isoformat()}, {'dateTime': en.isoformat()}, int(s.timestamp() * 1000)
             out.append({'id': f'{uid}|{k}', 'summary': title, 'colorId': '', 'start': st, 'end': ed})
     out.sort(key=lambda x: x['start'].get('dateTime') or x['start'].get('date'))
-    return {'wk': ws.isoformat(), 'at': int(now.timestamp() * 1000), 'events': out}
+    notes.sort(key=lambda x: x['day'])
+    return {'wk': ws.isoformat(), 'at': int(now.timestamp() * 1000), 'events': out, 'notes': notes}
 
 
 def previous(wk):
@@ -307,11 +328,16 @@ def main():
         res = previous(ws) or {'wk': ws, 'at': 0, 'events': []}
         res['err'] = 'no_calendar'
     else:
-        res = {'wk': ws, 'at': int(now.timestamp() * 1000), 'events': []}
-        seen = set()
+        res = {'wk': ws, 'at': int(now.timestamp() * 1000), 'events': [], 'notes': []}
+        seen, nseen = set(), set()
         for n, t in good:
             part = build(t, now)
-            print(n + '번 캘린더에서 이번 주 아이 일정', len(part['events']), '개')
+            print(n + '번 캘린더에서 이번 주 아이 일정', len(part['events']), '개, 알림장', len(part['notes']), '개')
+            for x in part['notes']:
+                if x['id'] not in nseen and (x['title'], x['day'], x['text']) not in nseen:
+                    nseen.add(x['id'])
+                    nseen.add((x['title'], x['day'], x['text']))
+                    res['notes'].append(x)
             for e in part['events']:
                 st = e['start'].get('dateTime') or e['start'].get('date')
                 k1, k2 = e['id'], (e['summary'], st)
@@ -325,7 +351,7 @@ def main():
             res['err'] = 'partial'
     with open(dest, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False)
-    print('합쳐서 이번 주 아이 일정', len(res['events']), '개')
+    print('합쳐서 이번 주 아이 일정', len(res['events']), '개, 알림장', len(res.get('notes', [])), '개')
 
 
 if __name__ == '__main__':
