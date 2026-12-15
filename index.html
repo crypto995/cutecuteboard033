@@ -67,7 +67,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .ntc h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:Jua;font-weight:400;font-size:21px;margin-bottom:8px}
 .ntc h3 small{font-family:"Gowun Dodum",sans-serif;font-size:15px;opacity:.75}
 .ntc h3 em{margin-left:auto;font-style:normal;font-size:17px;color:var(--c);white-space:nowrap}
-.nti{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}
+.nti{columns:2 300px;column-gap:8px}
+.nti .nt{width:100%;margin:0 0 6px;break-inside:avoid}
 .ntc summary{list-style:none;cursor:pointer}
 .ntc summary::-webkit-details-marker{display:none}
 .ntc:not([open]) h3{margin-bottom:0}
@@ -2735,7 +2736,7 @@ function renderNotice(){
   if(!L.length){el.hidden=true;el.innerHTML='';return}
   el.hidden=false;
   el.innerHTML=L.map(({k,day,n})=>{const done=n.items.filter(i=>i.d).length,all=n.items.length;
-    return `<details class="ntc" style="--c:${esc(k.color)}"${done===all?'':' open'}><summary><h3><span>📒 ${esc(k.name)} 알림장</span><small>${esc(ntLabel(day))}</small><em>${done===all?'다 챙겼어요!':done+' / '+all}</em></h3></summary><div class="nti">${n.items.map((it,i)=>`<button type="button" class="nt${it.k==='p'?' par':''}" aria-pressed="${it.d}" data-nk="${esc(k.id)}" data-nd="${day}" data-ni="${i}"><b aria-hidden="true">${it.d?'✔':NT_ICON[it.k]||'•'}</b><span>${esc(it.t)}</span>${it.k==='p'?'<i>어른 확인</i>':''}</button>`).join('')}</div></details>`}).join('')}
+    return `<details class="ntc" style="--c:${esc(k.color)}"${done===all?'':' open'}><summary><h3><span>📒 ${esc(k.name)} 알림장</span><small>${esc(ntLabel(day))}</small>${done===all?'<em>다 챙겼어요!</em>':''}</h3></summary><div class="nti">${n.items.map((it,i)=>`<button type="button" class="nt${it.k==='p'?' par':''}" aria-pressed="${it.d}" data-nk="${esc(k.id)}" data-nd="${day}" data-ni="${i}"><b aria-hidden="true">${it.d?'✔':NT_ICON[it.k]||'•'}</b><span>${esc(it.t)}</span>${it.k==='p'?'<i>어른 확인</i>':''}</button>`).join('')}</div></details>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nt[data-nk]');if(!b)return;
   const n=(NT[b.dataset.nk]||{})[b.dataset.nd];if(!n)return;const it=n.items[+b.dataset.ni];if(!it)return;
   it.d=!it.d;ntSave();renderNotice();
