@@ -61,7 +61,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </header>
 <div class="say" id="say" role="status"></div>
 <style>
-.noticebar{display:flex;flex-direction:column;gap:12px;padding:14px max(4vw,16px) 0}
+.noticebar{display:flex;flex-wrap:wrap;gap:8px;padding:8px max(4vw,16px) 0}
+.ntchip{background:var(--card);color:var(--ink);border:2px solid var(--c);border-radius:999px;padding:6px 14px;min-height:40px;font-size:16px;white-space:nowrap}
+.ntchip small{opacity:.7;font-size:14px}
+.ntchip em{font-style:normal;color:var(--c);font-size:14px}
+#ntVB .nti{margin-bottom:8px}
 .noticebar[hidden]{display:none}
 .ntc{background:var(--card);border:3px solid var(--c);border-radius:20px;padding:12px 14px}
 .ntc h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:Jua;font-weight:400;font-size:21px;margin-bottom:8px}
@@ -195,6 +199,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
 </style>
 <div class="cheer" id="cheer" role="dialog" aria-modal="true"><div><h2 class="j" id="cheerT"></h2><p id="cheerP"></p><button id="cheerX">고마워!</button></div></div>
 <canvas id="conf"></canvas>
+<dialog id="ntView" aria-labelledby="ntVT"><div class="sh"><h2 id="ntVT">알림장</h2><div class="row"><button class="primary" id="ntVX">닫기</button></div></div><div class="sb" id="ntVB"></div></dialog>
 <dialog id="noticeDlg" aria-labelledby="ntT">
   <div class="sh"><h2 id="ntT">알림장 넣기</h2><div class="row"><button class="ghost" id="ntX">닫기</button><button class="primary" id="ntSave">저장</button></div></div>
   <div class="sb">
@@ -2729,14 +2734,28 @@ function ntShown(){
   for(const k of S.cfg.kids){const m=NT[k.id]||{};
     for(const day of Object.keys(m).sort()){if(day>=today&&day<=next&&m[day].items&&m[day].items.length)r.push({k,day,n:m[day]})}}
   return r}
+var ntVw=null;
+window.__boardStep='ntItemsHtml';
+function ntItemsHtml(k,day,n){return `<div class="nti">${n.items.map((it,i)=>`<button type="button" class="nt${it.k==='p'?' par':''}" aria-pressed="${it.d}" data-nk="${esc(k.id)}" data-nd="${day}" data-ni="${i}"><b aria-hidden="true">${it.d?'✔':NT_ICON[it.k]||'•'}</b><span>${esc(it.t)}</span>${it.k==='p'?'<i>어른 확인</i>':''}</button>`).join('')}</div>`}
 window.__boardStep='renderNotice';
 function renderNotice(){
   const el=$('noticeBar');if(!el||!NT||!NT_ICON)return;
   const L=ntShown();
-  if(!L.length){el.hidden=true;el.innerHTML='';return}
-  el.hidden=false;
-  el.innerHTML=L.map(({k,day,n})=>{const done=n.items.filter(i=>i.d).length,all=n.items.length;
-    return `<details class="ntc" style="--c:${esc(k.color)}"${done===all?'':' open'}><summary><h3><span>📒 ${esc(k.name)} 알림장</span><small>${esc(ntLabel(day))}</small>${done===all?'<em>다 챙겼어요!</em>':''}</h3></summary><div class="nti">${n.items.map((it,i)=>`<button type="button" class="nt${it.k==='p'?' par':''}" aria-pressed="${it.d}" data-nk="${esc(k.id)}" data-nd="${day}" data-ni="${i}"><b aria-hidden="true">${it.d?'✔':NT_ICON[it.k]||'•'}</b><span>${esc(it.t)}</span>${it.k==='p'?'<i>어른 확인</i>':''}</button>`).join('')}</div></details>`}).join('')}
+  if(!L.length){el.hidden=true;el.innerHTML=''}
+  else{el.hidden=false;
+    el.innerHTML=L.map(({k,day,n})=>{const done=n.items.filter(i=>i.d).length,all=n.items.length;
+      return `<button type="button" class="ntchip" style="--c:${esc(k.color)}" data-vk="${esc(k.id)}" data-vd="${day}">📒 ${esc(k.name)} 알림장 <small>${esc(ntLabel(day))}</small> <em>${done===all?'다 챙겼어요':all+'개'}</em></button>`}).join('')}
+  const dv=$('ntView');if(dv&&dv.open&&ntVw)ntViewDraw()}
+window.__boardStep='ntViewDraw';
+function ntViewDraw(){
+  const k=S.cfg.kids.find(x=>x.id===ntVw.k),n=(NT[ntVw.k]||{})[ntVw.d];
+  if(!k||!n){try{$('ntView').close()}catch(e){}return}
+  $('ntVT').textContent='📒 '+k.name+' 알림장 · '+ntLabel(ntVw.d);
+  $('ntVB').style.setProperty('--c',k.color);
+  $('ntVB').innerHTML=ntItemsHtml(k,ntVw.d,n)+'<p class="lab">눌러서 챙긴 것을 표시할 수 있어요. 안 해도 괜찮아요.</p>'}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.ntchip[data-vk]');if(!c)return;
+  ntVw={k:c.dataset.vk,d:c.dataset.vd};ntViewDraw();try{$('ntView').showModal()}catch(er){$('ntView').setAttribute('open','')}});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='ntVX'){try{$('ntView').close()}catch(er){$('ntView').removeAttribute('open')}}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nt[data-nk]');if(!b)return;
   const n=(NT[b.dataset.nk]||{})[b.dataset.nd];if(!n)return;const it=n.items[+b.dataset.ni];if(!it)return;
   it.d=!it.d;ntSave();renderNotice();
