@@ -773,6 +773,21 @@ h5.tier{margin:8px 0 2px;font-size:14px;font-family:Jua!important;font-weight:40
 .qcats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
 .qcats button{font:inherit;font-size:15px;padding:7px 12px;border-radius:999px;border:2px solid #d9dce6;background:#fff;color:#3b3f4f;cursor:pointer}
 .qcats button.on{border-color:#7a5cff;background:#efe9ff;color:#4a32c4;font-weight:700}
+.chore2{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}
+.chore2 h4 small{font-size:14px;opacity:.7;margin-left:4px}
+.chore2 h5{margin:8px 0 2px;font-size:15px;color:#6a4310}.chore2 h5 small{font-weight:400;opacity:.7}
+.chsame,.chturn{margin:2px 0;font-size:13px;opacity:.85}
+.chlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.chrow{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;color:#3b2a2a;border:2px solid #e9d9b0;border-radius:12px;padding:8px 10px;min-height:48px;font:inherit;font-size:15px;cursor:pointer}
+.chrow .chic{font-size:24px}.chrow .chtx{flex:1}.chrow .chck{width:26px;height:26px;border-radius:50%;border:2px solid #d4c39a;display:grid;place-items:center;color:#fff;font-weight:700}
+.chrow.on{background:#eef9e6;border-color:#8cc96b}.chrow.on .chtx{text-decoration:line-through;opacity:.7}.chrow.on .chck{background:#5fae3c;border-color:#5fae3c}
+.chweek{display:flex;gap:4px}.chweek span{flex:1;text-align:center;background:#fff;border:1px solid #eadfc2;border-radius:8px;padding:2px 0}.chweek span.now{border:2px solid #e9b949}
+.chweek small{display:block;font-size:11px;opacity:.7}.chweek b{font-size:16px}
+.chsickb{align-self:flex-start;margin-top:8px;background:#f3f1fb;color:#4b4370;border:1px solid #cfc8ee;border-radius:10px;padding:6px 10px;font-size:13px}
+.chsick{background:#f3f1fb;border-radius:12px;padding:12px}.chsick b{font-size:17px}.chsick p{margin:6px 0 10px}
+.chsick button{background:#fff;border:2px solid #8cc96b;border-radius:10px;padding:8px 12px;font:inherit}
+.chmk{background:#f1fae9;border:2px dashed #8cc96b;border-radius:12px;padding:8px 10px;margin-top:6px}.chmk div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chmk button{background:#fff;border:1px solid #8cc96b;border-radius:999px;padding:6px 10px;font:inherit;font-size:14px}.chmk button.on{background:#5fae3c;color:#fff}
 </style>
 <style>
 /* 살림 보드 스타일: 파란 띠, 노란 별, 픽셀 캐릭터, Jua 제목 */
@@ -2127,7 +2142,7 @@ function renderPlan(){
   const fishN=Object.values(x.fish).reduce((a,b)=>a+b,0),doneN=x.plan.done.slice(0,n).filter(Boolean).length;
   const M=[['plan','📅','하루 계획'],['map','🗺️','마을 지도'],['duty','🏅','내 담당'],['book','📒','기록장']];if(UI.mode!=='room')M.push(['room','🏠','내 방']);
   const scene=UI.mode==='map'?`<div class="view">${townMap()}<div class="pins">${PLACES.map(p=>{const why=blocked(x,p)||(UI.slot==null&&blocked(x,{id:'town',once:1}));return `<button class="pin" data-pl="${p.id}" style="left:${p.x}%;top:${p.y}%" ${why?'aria-disabled="true"':''}><b>${p.ic} ${esc(p.n)}</b><small>${esc(why||fxText(p.fx))}</small></button>`}).join('')}</div></div>`
-    :`<div class="view">${room(k,x,T,th)}</div>`+(['plan','book','duty','deco','lib'].includes(UI.mode)?'<button class="popbg" data-mode="room" aria-label="닫기" tabindex="-1"></button>':'')+(UI.mode==='plan'?planPop(k,x,n):UI.mode==='book'?bookPop(k,x):UI.mode==='duty'?dutyPop(k,x):UI.mode==='deco'?decoPop(k,x):UI.mode==='lib'?libPop(k,x):'');
+    :`<div class="view">${room(k,x,T,th)}</div>`+(['plan','book','duty','deco','lib','chore'].includes(UI.mode)?'<button class="popbg" data-mode="room" aria-label="닫기" tabindex="-1"></button>':'')+(UI.mode==='plan'?planPop(k,x,n):UI.mode==='book'?bookPop(k,x):UI.mode==='duty'?dutyPop(k,x):UI.mode==='deco'?decoPop(k,x):UI.mode==='lib'?libPop(k,x):UI.mode==='chore'?chorePop(k,x):'');
   el.innerHTML=`<div class="kidsw kidtop" role="tablist" aria-label="아이 고르기">${S.cfg.kids.map(c=>`<button role="tab" aria-selected="${c.id===k.id}" data-sk="${esc(c.id)}" style="--c:${esc(c.color)}" aria-label="${esc(c.name)}">${portrait(c,expOf(simK(c)),1)}<span>${esc(c.name)}</span>${c.id===k.id?'<i>보는 중</i>':''}</button>`).join('')}</div>
   <div class="pm t-${th}" style="--c:${esc(k.color)}">
     <div class="scene frame2 ${UI.mode}${MHIDE?' mhide':''}">${scene}${menu2(k)}
@@ -2141,7 +2156,7 @@ function renderPlan(){
         <div class="gauge"><span>스트레스</span>${bar(x.st.stress,'sx')}<b>${x.st.stress}</b></div>
         ${SKILLS.map(([s,ic,col])=>`<div class="sk"><span class="gem" style="--g:${col}">${Math.floor(x.st[s]/10)+1}</span><span class="sn">${ic} ${STN[s]}</span><i><u style="width:${x.st[s]%10*10}%;background:${col}"></u></i></div>`).join('')}
         <p class="sm wal">${walletTxt(k,x)}${modesOf(k).includes('fish')?`<span>🎣 ${fishN}마리</span>`:''}${modesOf(k).includes('cat')?`<span>🐱 ${Object.keys(x.cats).length}</span>`:''}</p>
-        ${dutyChip(k,x)}
+        ${dutyChip(k,x)}${choreChip(k)}
         ${fixed.length?`<p class="fixed">정해진 일정: ${fixed.slice(0,3).map(esc).join(', ')}${fixed.length>3?' 외':''}</p>`:''}
       </div>
     </aside>
@@ -2258,7 +2273,7 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(b.dataset.mtog){MHIDE=!MHIDE;try{localStorage.setItem('kinBoard.mhide',MHIDE?'1':'0')}catch(e){}renderPlan();return}
   const k=S.cfg.kids.find(x=>x.id===simSel)||S.cfg.kids[0];
   if(b.dataset.sk){simSel=b.dataset.sk;UI={mode:UI.mode,slot:null,day:UI.day,mon:UI.mon};try{localStorage.setItem('kinBoard.simKid',simSel)}catch(x){}renderPlan();return}
-  if(dutyClick(b,k)||decoClick(b,k)||libClick(b,k))return;
+  if(dutyClick(b,k)||decoClick(b,k)||libClick(b,k)||choreClick(b,k))return;
   if(b.dataset.quiz){if(simK(k).st.hp<10){simSay('힘이 없어서 퀴즈는 쉬고 나서 하자. 하루 계획에 쉬기를 넣어 봐.',k.id);renderPlan()}else openQuiz(k.id,null);return}
   if(b.dataset.fun){UI={mode:b.dataset.fun,slot:null,day:null,mon:0};DECOP=null;renderPlan();return}
   if(b.dataset.mode){UI={mode:b.dataset.mode,slot:null,day:null,mon:0};DU={step:null,days:null};DECOP=null;LB.del=null;renderPlan();return}
@@ -2723,7 +2738,7 @@ window.__boardStep='menu2';
 function menu2(k){const ms=modesOf(k),qt=ms.length>1?'퀴즈 놀이':QMODES[ms[0]][1],on=m=>UI.mode===m?' on':'';
   const tog=`<button class="mtog" data-mtog="1" aria-label="${MHIDE?'메뉴 보이기':'메뉴 숨기기'}" aria-pressed="${!MHIDE}">${MHIDE?'메뉴':'✕'}</button>`;
   if(MHIDE)return tog;
-  const G=[['계획',`<button data-mode="plan" class="${on('plan')}">하루 계획</button><button data-mode="duty" class="${on('duty')}">내 담당</button>`],
+  const G=[['계획',`<button data-mode="plan" class="${on('plan')}">하루 계획</button><button data-mode="duty" class="${on('duty')}">내 담당</button><button data-fun="chore" class="${on('chore')}">집안일</button>`],
     ['공부',`<button data-quiz="1" class="qbtn">${qt}</button><button data-fun="lib" class="${on('lib')}">북카페</button>`],
     ['휴식',`<button data-mode="map" class="${on('map')}">마을 나들이</button><button data-fun="deco" class="${on('deco')}">방 꾸미기</button><button data-mode="room" class="${on('room')}">내 방</button>`],
     ['상태창',`<button data-mode="book" class="${on('book')}">기록장</button>`]];
@@ -2955,6 +2970,59 @@ QB.gk.hi.push(
  ['우리나라에서 섬이 가장 많은 도는?','전라남도','강원도','충청북도'],['윷놀이에서 윷가락 하나만 젖혀지면?','도','모','윷'],['윷놀이에서 네 개가 모두 엎어지면?','모','윷','걸'],
  ['헬렌 켈러를 가르친 선생님은?','앤 설리번','나이팅게일','마리 퀴리'],['다친 병사를 돌봐 백의의 천사라 불린 간호사는?','나이팅게일','마리 퀴리','앤 설리번'],
  ['종이를 처음 만든 것으로 알려진 나라는?','중국','이집트','그리스'],['진화론을 펼친 과학자는?','다윈','뉴턴','에디슨'],['지구에서 가장 가까운 별은?','태양','북극성','달']);
+// ===== 집안일: 두 아이가 똑같은 일을 하고, 아픈 날은 쉬어요 =====
+const CHORE_D=[['tidy','🧸','내 자리와 장난감 정리'],['dish','🍽️','먹은 그릇 싱크대에 넣기'],['laun','🧺','벗은 옷 빨래통에 넣기'],['bag','🎒','다음 날 가방 챙기기']];
+window.__boardStep='CHORE_T';
+const CHORE_T=['spoon','🥄','식사 때 수저 놓기'];
+window.__boardStep='CHORE_W';
+const CHORE_W=[['fold','👕','내 빨래 개서 넣기'],['shoe','👟','현관 신발 정리']];
+window.__boardStep='chDay';
+function chDay(key){const [y,m,d]=key.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)}
+window.__boardStep='chAdd';
+function chAdd(key,n){const [y,m,d]=key.split('-').map(Number);return dkey(new Date(y,m-1,d+n))}
+window.__boardStep='chWkend';
+function chWkend(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d).getDay()%6===0}
+window.__boardStep='chSat';
+function chSat(key){const [y,m,d]=key.split('-').map(Number);const wd=new Date(y,m-1,d).getDay();return wd===6?key:wd===0?chAdd(key,-1):''}
+window.__boardStep='chTurn';
+function chTurn(key){const ks=S.cfg.kids;return ks.length?ks[chDay(key)%ks.length]:null}
+window.__boardStep='choreOf';
+function choreOf(k){const x=simK(k);if(!x.chore||typeof x.chore!=='object')x.chore={};const c=x.chore;c.log=c.log||{};c.wk=c.wk||{};c.sick=c.sick||{};c.mk=c.mk||{};return c}
+window.__boardStep='choreList';
+function choreList(k,key){const l=CHORE_D.slice();const t=chTurn(key);if(t&&t.id===k.id)l.push(CHORE_T);return l}
+window.__boardStep='choreState';
+function choreState(k,key){const c=choreOf(k),L=choreList(k,key),done=c.log[key]||{},sat=chSat(key),W=sat?CHORE_W:[],wd=sat?(c.wk[sat]||{}):{};
+  const n=L.filter(t=>done[t[0]]).length+W.filter(t=>wd[t[0]]).length;return {c,L,W,done,wd,sat,n,all:L.length+W.length}}
+window.__boardStep='choreChip';
+function choreChip(k){try{const key=today(),s=choreState(k,key);if(s.c.sick[key])return '<button class="dchip" data-fun="chore">🤒 오늘은 푹 쉬는 날</button>';
+  return `<button class="dchip" data-fun="chore">🧹 오늘 집안일 <b>${s.n}/${s.all}</b>${s.n>=s.all?' 다 했어요!':''}</button>`}catch(e){return ''}}
+window.__boardStep='choreWeek';
+function choreWeek(k){const c=choreOf(k),t=today();let out='';for(let i=-6;i<=0;i++){const key=chAdd(t,i),[y,m,d]=key.split('-').map(Number),wd=new Date(y,m-1,d).getDay();
+  const L=choreList(k,key),done=c.log[key]||{},n=L.filter(z=>done[z[0]]).length,ic=c.sick[key]?'🤒':n>=L.length?'⭐':n?'🌱':'·';
+  out+=`<span class="${key===t?'now':''}"><small>${'일월화수목금토'[wd]}</small><b>${ic}</b></span>`}return `<div class="chweek" aria-label="이번 주 집안일">${out}</div>`}
+window.__boardStep='choreRow';
+function choreRow(t,on,kind){return `<button type="button" class="chrow${on?' on':''}" data-ch="${kind}|${t[0]}" aria-pressed="${!!on}"><span class="chic">${t[1]}</span><span class="chtx">${esc(t[2])}</span><span class="chck">${on?'✔':''}</span></button>`}
+window.__boardStep='chorePop';
+function chorePop(k,x){const key=today(),s=choreState(k,key),c=s.c,y=chAdd(key,-1),turn=chTurn(key),others=S.cfg.kids.length>1;let body;
+  if(c.sick[key])body=`<div class="chsick"><b>🤒 오늘은 아파서 쉬는 날이에요</b><p>집안일은 걱정하지 말고 푹 쉬어요. 다 나으면 못 한 일 하나만 같이 챙겨요.</p><button type="button" data-chsick="0">다 나았어요, 오늘도 할래요</button></div>`;
+  else{const yL=c.sick[y]&&!c.sick[key]?choreList(k,y).filter(t=>!((c.log[y]||{})[t[0]])):[];
+    const mk=yL.length?`<div class="chmk"><b>🌱 다 나았구나! 어제 못 한 일 중 하나만 골라서 해 볼까?</b><div>${yL.map(t=>`<button type="button" class="${c.mk[key]===t[0]?'on':''}" data-chmk="${t[0]}">${t[1]} ${esc(t[2])}${c.mk[key]===t[0]?' ✔':''}</button>`).join('')}</div></div>`:'';
+    body=`<h5>매일 하는 일</h5><div class="chlist">${s.L.map(t=>choreRow(t,s.done[t[0]],'d')).join('')}</div>`
+      +(others&&turn?`<p class="chturn">🥄 수저 놓기는 하루씩 번갈아 해요. 오늘은 <b>${esc(turn.name)}</b> 차례${turn.id===k.id?'예요!':', 내일은 '+esc(chTurn(chAdd(key,1)).name)+' 차례예요.'}</p>`:'')
+      +(s.sat?`<h5>주말에 하는 일 <small>(토·일 중 한 번)</small></h5><div class="chlist">${s.W.map(t=>choreRow(t,s.wd[t[0]],'w')).join('')}</div>`:`<p class="chturn">주말에는 내 빨래 개기와 현관 신발 정리도 있어요.</p>`)
+      +mk+`<button type="button" class="chsickb" data-chsick="1">🤒 오늘은 아파서 쉬어요</button>`}
+  return `<div class="pop chore2" role="dialog" aria-label="집안일"><h4>🧹 ${esc(k.name)}의 집안일 <small>${s.n}/${s.all}</small></h4>${others?'<p class="chsame">해인이와 연우는 똑같은 일을 해요.</p>':''}${choreWeek(k)}${body}<button class="popx" data-mode="room" aria-label="닫기">✕</button></div>`}
+window.__boardStep='choreClick';
+function choreClick(b,k){const ds=b.dataset;if(!ds.ch&&ds.chsick==null&&!ds.chmk)return false;const key=today(),c=choreOf(k);
+  if(ds.chsick!=null){if(ds.chsick==='1'){c.sick[key]=1;simSay(josa(k.name)+', 아플 땐 푹 쉬는 게 제일 중요해. 얼른 나아!',k.id)}else{delete c.sick[key];simSay('다 나았구나! 오늘도 같이 해 보자.',k.id)}save();renderPlan();return true}
+  if(ds.chmk){c.mk[key]=c.mk[key]===ds.chmk?null:ds.chmk;if(c.mk[key]){ding(true);simSay('어제 못 한 일까지 챙겼어! 대단해.',k.id)}save();renderPlan();return true}
+  const [kind,id]=ds.ch.split('|');const before=choreState(k,key);
+  if(kind==='w'){if(!before.sat)return true;const w=c.wk[before.sat]=c.wk[before.sat]||{};if(w[id])delete w[id];else w[id]=1}
+  else{const d=c.log[key]=c.log[key]||{};if(d[id])delete d[id];else d[id]=1}
+  const s=choreState(k,key);ding(s.n>before.n);
+  if(s.n>before.n){if(s.n>=s.all){simSay('🎉 '+josa(k.name)+', 오늘 집안일을 다 했어! 우리 집을 같이 돌봐 줘서 고마워.',k.id);try{confetti(k.color)}catch(e){}}else simSay('잘했어! '+s.n+'/'+s.all,k.id)}
+  for(const t in c.log)if(t<chAdd(key,-40))delete c.log[t];for(const t in c.sick)if(t<chAdd(key,-40))delete c.sick[t];for(const t in c.mk)if(t<chAdd(key,-40))delete c.mk[t];for(const t in c.wk)if(t<chAdd(key,-40))delete c.wk[t];
+  save();renderPlan();return true}
 // ===== 알림장 (하이클래스 알림장 붙여 넣기) =====
 var NKEY='kinBoard.notice';
 var NT=(()=>{try{return JSON.parse(localStorage.getItem(NKEY)||'{}')||{}}catch(e){return {}}})();
