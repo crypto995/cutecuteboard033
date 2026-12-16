@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deploy1.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: 이번 주 아이 일정 고르기
@@ -46,5 +46,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 가끔 GitHub 쪽에서 방금 올린 묶음을 바로 못 찾는 일이 있어서, 그럴 땐 잠깐 쉬었다가 한 번 더 해요
+      - id: deploy1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: 못 찾았으면 30초 쉬기
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
