@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          cp -r odap _site/
           touch _site/.nojekyll
           python3 -I tools/cal.py _site/events.json
       - name: 브랜치 쪽 페이지 올리기가 끝날 때까지 잠깐 기다리기

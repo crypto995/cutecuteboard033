@@ -795,6 +795,13 @@ h5.tier{margin:8px 0 2px;font-size:14px;font-family:Jua!important;font-weight:40
 .chplan{display:flex;flex-wrap:wrap;gap:6px}.chplan button{background:#fff;border:2px solid #f0b54a;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;color:#6a4310}
 .chplan button.on{background:#f0b54a;color:#fff}
 .chsl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chsl span{background:#fff;border-radius:999px;padding:4px 10px;font-size:13px}
+.qchoose .utcard{display:grid;justify-items:center;align-content:center;gap:4px;padding:12px 8px;border-radius:16px;background:#fffbea;border:3px solid #ffe08a;min-height:150px;word-break:keep-all;text-decoration:none;position:relative;color:#5a4410;text-align:center}
+.qchoose .utcard .ui{font-size:44px;line-height:1}.qchoose .utcard b{font-family:Jua!important;font-size:18px;color:#7a5a10}.qchoose .utcard small{font-size:13px;color:#6a5a40;line-height:1.35}
+.qchoose .odapc{background:#eef7ff;border-color:#a9d4ff}.qchoose .odapc b{color:#24527a}
+.odot{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#ffcc00;border:2px solid #fff;box-shadow:0 0 0 1px #d9a600}
+.qbtn,.mtog{position:relative}
+.uttop{display:flex;justify-content:space-between;font-size:14px;color:#7a5a6a;margin-bottom:6px}
+.endbt .btn2{display:inline-block;padding:10px 14px;border-radius:12px;background:#eef7ff;border:2px solid #a9d4ff;color:#24527a;text-decoration:none;font-weight:700}
 </style>
 <style>
 /* 살림 보드 스타일: 파란 띠, 노란 별, 픽셀 캐릭터, Jua 제목 */
@@ -2193,8 +2200,8 @@ function quizKinds(){const l=['math','kor','eng','soc','sci','gk','hist'];if(own
 window.__boardStep='qcatBox';
 function qcatBox(k){const c=qcatOf(k);return `어떤 과목을 풀까?</p><div class="qcats">${QCATS.map(([id,e,n])=>`<button type="button" data-qc="${id}"${id===c?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${e} ${n}</button>`).join('')}</div><p class="fb">${c==='mix'?'여러 과목이 골고루 섞여 나와요: '+kindsOf(k,'mix').map(x=>SUBJ[x]).join(', '):c==='eng'&&grOf(k)>=4?'영어 낱말 문제와 영어 대화 문제가 나와요.':SUBJ[c]+' 문제만 나와요.'} 한 판에 ${QLEN()}문제!`}
 window.__boardStep='openQuiz';
-function openQuiz(kid,slot,mode){const k=S.cfg.kids.find(x=>x.id===kid);if(!k)return;PK={k:kid,s:slot};const ms=modesOf(k);
-  if(!mode&&ms.length>1){$('pickT').textContent='어떤 퀴즈를 할까?';$('pickB').innerHTML=`<div class="qchoose">${ms.map(m=>`<button data-qm="${m}">${qArt(m)}<b>${QMODES[m][0]} ${QMODES[m][1]}</b><small>${QDESC[m]}</small></button>`).join('')}</div>`;showPick();return}
+function openQuiz(kid,slot,mode){const k=S.cfg.kids.find(x=>x.id===kid);if(!k)return;PK={k:kid,s:slot};UTQ=null;const ms=modesOf(k);
+  if(!mode&&(ms.length>1||utExtra(k))){$('pickT').textContent='어떤 퀴즈를 할까?';$('pickB').innerHTML=`<div class="qchoose">${ms.map(m=>`<button data-qm="${m}">${qArt(m)}<b>${QMODES[m][0]} ${QMODES[m][1]}</b><small>${QDESC[m]}</small></button>`).join('')}${utCards(k)}</div>`;showPick();return}
   mode=ms.includes(mode)?mode:ms[0];PK.m=mode;
   $('pickT').textContent=QTITLE[mode];
   $('pickB').innerHTML=`<div class="qstart">${qArt(mode)}<p class="qq">${QDESC[mode]}</p><p class="fb">${mode==='talk'?'미나, 준, 리오가 영어로 나누는 짧은 대화를 읽고 물음에 답해요. 답을 고르면 우리말 뜻도 보여 줘요.':qcatBox(k)}</p><button class="primary" data-qp="mix">${QGO[mode]}</button></div>`;
@@ -2293,7 +2300,8 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(b.dataset.go){const kk=S.cfg.kids.find(x=>x.id===b.dataset.go);if(kk)goSlot(kk,+b.dataset.s);return}});
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PK)return;
   if(OUT){if(b.dataset.oc!=null){outChoose(+b.dataset.oc);return}if(b.hasAttribute('data-ohome')||b.id==='pickX'){outHome();return}return}
-  if(b.id==='pickX'){quitQuiz();closePick();return}
+  if(b.id==='pickX'){UTQ=null;quitQuiz();closePick();return}
+  if(utClick(b))return;
   if(b.dataset.qm){openQuiz(PK.k,PK.s,b.dataset.qm);return}
   if(b.dataset.qc){const kk=S.cfg.kids.find(x=>x.id===PK.k);if(kk){simK(kk).qcat=b.dataset.qc;save();openQuiz(PK.k,PK.s,PK.m)}return}
   if(b.dataset.qp){startQuiz();return}
@@ -2744,9 +2752,9 @@ let MHIDE=(()=>{try{return localStorage.getItem('kinBoard.mhide')==='1'}catch(e)
 window.__boardStep='menu2';
 function menu2(k){const ms=modesOf(k),qt=ms.length>1?'퀴즈 놀이':QMODES[ms[0]][1],on=m=>UI.mode===m?' on':'';
   const tog=`<button class="mtog" data-mtog="1" aria-label="${MHIDE?'메뉴 보이기':'메뉴 숨기기'}" aria-pressed="${!MHIDE}">${MHIDE?'메뉴':'✕'}</button>`;
-  if(MHIDE)return tog;
+  if(MHIDE)return odapDue(k)?tog.replace('</button>',odapDot(k)+'</button>'):tog;
   const G=[['계획',`<button data-mode="plan" class="${on('plan')}">하루 계획</button><button data-mode="duty" class="${on('duty')}">내 담당</button><button data-fun="chore" class="${on('chore')}">집안일</button>`],
-    ['공부',`<button data-quiz="1" class="qbtn">${qt}</button><button data-fun="lib" class="${on('lib')}">북카페</button>`],
+    ['공부',`<button data-quiz="1" class="qbtn">${qt}${odapDot(k)}</button><button data-fun="lib" class="${on('lib')}">북카페</button>`],
     ['휴식',`<button data-mode="map" class="${on('map')}">마을 나들이</button><button data-fun="deco" class="${on('deco')}">방 꾸미기</button><button data-mode="room" class="${on('room')}">내 방</button>`],
     ['상태창',`<button data-mode="book" class="${on('book')}">기록장</button>`]];
   const g=([h,b])=>`<div class="mg"><h6>${h}</h6><div class="mgb">${b}</div></div>`;
@@ -2977,7 +2985,7 @@ QB.gk.hi.push(
  ['우리나라에서 섬이 가장 많은 도는?','전라남도','강원도','충청북도'],['윷놀이에서 윷가락 하나만 젖혀지면?','도','모','윷'],['윷놀이에서 네 개가 모두 엎어지면?','모','윷','걸'],
  ['헬렌 켈러를 가르친 선생님은?','앤 설리번','나이팅게일','마리 퀴리'],['다친 병사를 돌봐 백의의 천사라 불린 간호사는?','나이팅게일','마리 퀴리','앤 설리번'],
  ['종이를 처음 만든 것으로 알려진 나라는?','중국','이집트','그리스'],['진화론을 펼친 과학자는?','다윈','뉴턴','에디슨'],['지구에서 가장 가까운 별은?','태양','북극성','달']);
-// ===== 집안일: 두 아이가 똑같은 일을 하고, 아픈 날은 쉬어요 =====
+// ===== 집안일: 두 아이가 똑같은 일을 하고, 아픈 날은 쉰다 =====
 const CHORE_D=[['tidy','🧸','내 자리와 장난감 정리'],['dish','🍽️','먹은 그릇 싱크대에 넣기'],['laun','🧺','벗은 옷 빨래통에 넣기'],['bag','🎒','다음 날 가방 챙기기'],['book','📚','읽은 책 제자리에 정리']];
 window.__boardStep='CHORE_T';
 const CHORE_T=['spoon','🥄','식사 때 수저 놓기'];
@@ -3006,7 +3014,7 @@ window.__boardStep='choreLeft';
 function choreLeft(c){return (Array.isArray(c.owe)?c.owe:[]).filter(o=>!o.done).length}
 window.__boardStep='choreChip';
 function choreChip(k){try{const key=today(),s=choreState(k,key),left=choreLeft(s.c);if(s.c.sick[key])return `<button class="dchip" data-fun="chore">🤒 오늘은 쉬는 날${left?' · 나중에 할 일 '+left+'개':''}</button>`;
-  return `<button class="dchip" data-fun="chore">${left?`💪 다 나으면 할 일 <b>${left}개</b> · `:''}🧹 오늘 집안일 <b>${s.n}/${s.all}</b>${s.n>=s.all&&!left?' 다 했어요!':''}</button>`}catch(e){return ''}}
+  return `<button class="dchip" data-fun="chore">${left?`💪 다 나으면 할 일 <b>${left}개</b> · `:''}🧹 오늘 집안일 <b>${s.n}/${s.all}</b>${s.n>=s.all&&!left?' 다 했어!':''}</button>`}catch(e){return ''}}
 window.__boardStep='chDname';
 function chDname(key){const [y,m,d]=key.split('-').map(Number);return m+'월 '+d+'일('+'일월화수목금토'[new Date(y,m-1,d).getDay()]+')'}
 window.__boardStep='choreWeek';
@@ -3016,25 +3024,25 @@ function choreWeek(k){const c=choreOf(k),t=today();let out='';for(let i=-6;i<=0;
 window.__boardStep='choreRow';
 function choreRow(t,on,kind){return `<button type="button" class="chrow${on?' on':''}" data-ch="${kind}|${t[0]}" aria-pressed="${!!on}"><span class="chic">${t[1]}</span><span class="chtx">${esc(t[2])}</span><span class="chck">${on?'✔':''}</span></button>`}
 window.__boardStep='OWEPLAN';
-const OWEPLAN={all:'오늘 다 할게요',some:'오늘 하나, 내일 나머지',tmr:'내일 할게요'};
+const OWEPLAN={all:'오늘 다 할래',some:'오늘 하나, 내일 나머지',tmr:'내일 할래'};
 window.__boardStep='choreOweBox';
 function choreOweBox(k,c,key){const L=choreOwe(c,key);if(!L.length)return '';const left=L.filter(o=>!o.done).length,p=c.owePlan&&c.owePlan.d===key?c.owePlan.how:'';
   const doneToday=L.filter(o=>o.done===key).length;
-  let msg=!left?'🎉 아파서 못 했던 일까지 다 끝냈어요! 내 일을 끝까지 챙겼어요.':p==='all'?'오늘 다 하기로 했어요. 하나씩 해 보자!':p==='some'?(doneToday?'오늘 몫 하나 했어요! 나머지는 내일 다시 보여 줄게요.':'오늘은 하나만 해 보자. 나머지는 내일 다시 보여 줄게요.'):p==='tmr'?'내일 하기로 했어요. 내일 여기서 다시 보여 줄게요.':'언제 할지 내가 정해 봐요.';
-  return `<div class="chowe"><b>💪 다 나으면 할 일 <small>${left?left+'개 남았어요':'다 했어요'}</small></b>
-    <p class="chowep">아파서 쉬는 동안 못 한 내 일이에요. 엄마·아빠랑 같이 해도 좋아요.</p>
+  let msg=!left?'🎉 아파서 못 했던 일까지 다 끝냈어! 내 일을 끝까지 챙겼구나.':p==='all'?'오늘 다 하기로 했지? 하나씩 해 보자!':p==='some'?(doneToday?'오늘 몫 하나 했어! 나머지는 내일 다시 보여 줄게.':'오늘은 하나만 해 보자. 나머지는 내일 다시 보여 줄게.'):p==='tmr'?'내일 하기로 했지? 내일 여기서 다시 보여 줄게.':'언제 할지 내가 정해 보자.';
+  return `<div class="chowe"><b>💪 다 나으면 할 일 <small>${left?left+'개 남았어':'다 했어'}</small></b>
+    <p class="chowep">아파서 쉬는 동안 못 한 내 일이야. 엄마·아빠랑 같이 해도 좋아.</p>
     <div class="chlist">${L.map((o,i)=>`<button type="button" class="chrow${o.done?' on':''}" data-chowe="${c.owe.indexOf(o)}" aria-pressed="${!!o.done}"><span class="chic">${o.ic}</span><span class="chtx">${esc(o.t)} <small>${esc(chDname(o.from))} 몫</small></span><span class="chck">${o.done?'✔':''}</span></button>`).join('')}</div>
     ${left?`<div class="chplan" role="group" aria-label="언제 할까">${Object.entries(OWEPLAN).filter(([v])=>v!=='some'||left>1).map(([v,t])=>`<button type="button" data-chplan="${v}" class="${p===v?'on':''}" aria-pressed="${p===v}">${t}</button>`).join('')}</div>`:''}
     <p class="chowem">${msg}</p></div>`}
 window.__boardStep='chorePop';
 function chorePop(k,x){const key=today(),s=choreState(k,key),c=s.c,turn=chTurn(key),others=S.cfg.kids.length>1;let body;
   if(c.sick[key]){const L=choreOwe(c,key).filter(o=>o.from===key);
-    body=`<div class="chsick"><b>🤒 오늘은 푹 쉬어요</b><p>오늘 못 한 일 ${L.length}개는 '다 나으면 할 일'에 적어 두었어요. 다 나으면 내가 언제 할지 정해서 하면 돼요.</p><div class="chsl">${L.map(o=>`<span>${o.ic} ${esc(o.t)}</span>`).join('')}</div><button type="button" data-chsick="0">다 나았어요</button></div>`}
+    body=`<div class="chsick"><b>🤒 오늘은 푹 쉬자</b><p>오늘 못 한 일 ${L.length}개는 '다 나으면 할 일'에 적어 뒀어. 다 나으면 내가 언제 할지 정해서 하면 돼.</p><div class="chsl">${L.map(o=>`<span>${o.ic} ${esc(o.t)}</span>`).join('')}</div><button type="button" data-chsick="0">다 나았어</button></div>`}
   else{body=choreOweBox(k,c,key)+`<h5>오늘 하는 일</h5><div class="chlist">${s.L.map(t=>choreRow(t,s.done[t[0]],'d')).join('')}</div>`
-      +(others&&turn?`<p class="chturn">🥄 수저 놓기는 하루씩 번갈아 해요. 오늘은 <b>${esc(turn.name)}</b> 차례${turn.id===k.id?'예요!':', 내일은 '+esc(chTurn(chAdd(key,1)).name)+' 차례예요.'}</p>`:'')
-      +(s.sat?`<h5>주말에 하는 일 <small>(토·일 중 한 번)</small></h5><div class="chlist">${s.W.map(t=>choreRow(t,s.wd[t[0]],'w')).join('')}</div>`:`<p class="chturn">주말에는 내 빨래 개기와 현관 신발 정리도 있어요.</p>`)
-      +`<button type="button" class="chsickb" data-chsick="1">🤒 오늘은 아파서 쉬어요</button>`}
-  return `<div class="pop chore2" role="dialog" aria-label="집안일"><h4>🧹 ${esc(k.name)}의 집안일 <small>${s.n}/${s.all}</small></h4>${others?'<p class="chsame">해인이와 연우는 똑같은 일을 해요.</p>':''}${choreWeek(k)}${body}<button class="popx" data-mode="room" aria-label="닫기">✕</button></div>`}
+      +(others&&turn?`<p class="chturn">🥄 수저 놓기는 하루씩 번갈아 해. 오늘은 <b>${esc(turn.name)}</b> 차례${turn.id===k.id?'야!':', 내일은 '+esc(chTurn(chAdd(key,1)).name)+' 차례야.'}</p>`:'')
+      +(s.sat?`<h5>주말에 하는 일 <small>(토·일 중 한 번)</small></h5><div class="chlist">${s.W.map(t=>choreRow(t,s.wd[t[0]],'w')).join('')}</div>`:`<p class="chturn">주말에는 내 빨래 개기와 현관 신발 정리도 있어.</p>`)
+      +`<button type="button" class="chsickb" data-chsick="1">🤒 오늘은 아파서 쉴래</button>`}
+  return `<div class="pop chore2" role="dialog" aria-label="집안일"><h4>🧹 ${esc(k.name)}의 집안일 <small>${s.n}/${s.all}</small></h4>${others?'<p class="chsame">해인이와 연우는 똑같은 일을 해.</p>':''}${choreWeek(k)}${body}<button class="popx" data-mode="room" aria-label="닫기">✕</button></div>`}
 window.__boardStep='choreClick';
 function choreClick(b,k){const ds=b.dataset;if(!ds.ch&&ds.chsick==null&&!ds.chplan&&ds.chowe==null)return false;const key=today(),c=choreOf(k);
   if(ds.chsick!=null){choreOwe(c,key);if(ds.chsick==='1'){const st=choreState(k,key);c.sick[key]=1;
@@ -3052,6 +3060,65 @@ function choreClick(b,k){const ds=b.dataset;if(!ds.ch&&ds.chsick==null&&!ds.chpl
   if(s.n>before.n){if(s.n>=s.all){simSay('🎉 '+josa(k.name)+', 오늘 집안일을 다 했어! 우리 집을 같이 돌봐 줘서 고마워.',k.id);try{confetti(k.color)}catch(e){}}else simSay('잘했어! '+s.n+'/'+s.all,k.id)}
   for(const t in c.log)if(t<chAdd(key,-40))delete c.log[t];for(const t in c.sick)if(t<chAdd(key,-40))delete c.sick[t];if(Array.isArray(c.owe))c.owe=c.owe.filter(o=>!o.done||o.done>=chAdd(key,-2));for(const t in c.wk)if(t<chAdd(key,-40))delete c.wk[t];
   save();renderPlan();return true}
+window.__boardStep='UTSETS';
+const UTSETS=[{"id": "g52-shape-unit-test", "name": "5-2 도형 단원평가", "kid": "해인", "gr": 5, "qs": [["g52-shape-01", 1, "모양과 크기가 같아서 포개면 완전히 겹치는 두 도형을 뭐라고 할까?", "합동", "대칭", "평행"], ["g52-shape-02", 2, "삼각형 ㄱㄴㄷ과 삼각형 ㄹㅁㅂ이 합동이야. 변 ㄱㄴ의 대응변이 변 ㄹㅁ이고 변 ㄱㄴ이 7cm면, 변 ㄹㅁ은 몇 cm일까?", "7cm", "14cm", "3.5cm"], ["g52-shape-03", 3, "합동인 두 사각형에서 한 각이 75°야. 다른 사각형에서 이 각의 대응각은 몇 도일까?", "75°", "105°", "150°"], ["g52-shape-04", 4, "정사각형에는 대칭축이 몇 개 있을까?", "4개", "2개", "1개"], ["g52-shape-05", 5, "가로와 세로 길이가 다른 직사각형에는 대칭축이 몇 개 있을까?", "2개", "4개", "1개"], ["g52-shape-06", 6, "정삼각형에는 대칭축이 몇 개 있을까?", "3개", "1개", "6개"], ["g52-shape-07", 7, "점대칭도형은 대칭의 중심을 중심으로 몇 도 돌렸을 때 처음 도형과 완전히 겹칠까?", "180°", "90°", "360°"], ["g52-shape-08", 8, "다음 중 점대칭도형이 아닌 건 뭘까?", "정삼각형", "평행사변형", "직사각형"], ["g52-shape-09", 9, "선대칭도형에서 대응점끼리 이은 선분은 대칭축과 어떻게 만날까?", "수직으로 만나", "평행해서 안 만나", "45°로 비스듬히 만나"], ["g52-shape-10", 10, "점대칭도형에서 대응점 ㄱ과 ㄴ을 이은 선분이 12cm야. 대칭의 중심에서 점 ㄱ까지는 몇 cm일까?", "6cm", "12cm", "24cm"], ["g52-shape-11", 11, "선대칭도형이면서 점대칭도형이기도 한 건 뭘까?", "마름모", "정삼각형", "이등변삼각형"], ["g52-shape-12", 12, "직육면체의 모서리는 모두 몇 개일까?", "12개", "8개", "6개"], ["g52-shape-13", 13, "정육면체의 꼭짓점은 모두 몇 개일까?", "8개", "6개", "12개"], ["g52-shape-14", 14, "직육면체에서 서로 마주 보는 면(평행한 면)은 모두 몇 쌍일까?", "3쌍", "2쌍", "6쌍"], ["g52-shape-15", 15, "직육면체에서 한 면과 수직인 면은 몇 개일까?", "4개", "5개", "2개"], ["g52-shape-16", 16, "직육면체 겨냥도에서 보이지 않는 모서리는 어떻게 그릴까?", "점선으로 그려", "실선으로 그려", "안 그려"], ["g52-shape-17", 17, "직육면체 겨냥도에서 보이는 모서리는 몇 개일까?", "9개", "12개", "7개"], ["g52-shape-18", 18, "직육면체 겨냥도에서 보이지 않는 꼭짓점은 몇 개일까?", "1개", "3개", "0개"], ["g52-shape-19", 19, "정육면체와 직육면체에 대해 맞는 말은 뭘까?", "정육면체는 직육면체라고 할 수 있어", "직육면체는 모두 정육면체라고 할 수 있어", "직육면체는 모든 모서리 길이가 같아"], ["g52-shape-20", 20, "가로 5cm, 세로 3cm, 높이 2cm인 직육면체의 모든 모서리 길이를 더하면 몇 cm일까?", "40cm", "10cm", "20cm"], ["g52-shape-21", 21, "한 모서리가 6cm인 정육면체의 모든 모서리 길이를 더하면 몇 cm일까?", "72cm", "48cm", "36cm"], ["g52-shape-22", 22, "정육면체 전개도에서 정사각형 4개가 한 줄로 이어져 있어. 접으면 그 줄의 1번째 면과 마주 보는 면은 몇 번째 면일까?", "3번째", "2번째", "4번째"]]}, {"id": "g22-time-unit-test", "name": "2-2 시각과 시간 단원평가", "kid": "연우", "gr": 2, "qs": [["g22-time-01", 1, "긴바늘이 12, 짧은바늘이 7을 가리켜. 몇 시일까?", "7시", "12시 7분", "7시 12분"], ["g22-time-02", 2, "짧은바늘이 3과 4 사이, 긴바늘이 6을 가리켜. 몇 시 몇 분일까?", "3시 30분", "4시 30분", "3시 6분"], ["g22-time-03", 3, "긴바늘이 숫자 1을 가리키면 몇 분일까?", "5분", "1분", "10분"], ["g22-time-04", 4, "긴바늘이 숫자 9를 가리키면 몇 분일까?", "45분", "9분", "40분"], ["g22-time-05", 5, "긴바늘이 숫자 4에서 작은 눈금 2칸을 더 갔어. 몇 분일까?", "22분", "42분", "24분"], ["g22-time-06", 6, "짧은바늘이 8과 9 사이, 긴바늘이 숫자 2를 가리켜. 몇 시 몇 분일까?", "8시 10분", "9시 10분", "8시 2분"], ["g22-time-07", 7, "1시간은 몇 분일까?", "60분", "100분", "30분"], ["g22-time-08", 8, "2시 50분은 3시 몇 분 전일까?", "10분 전", "50분 전", "5분 전"], ["g22-time-09", 9, "6시 5분 전은 몇 시 몇 분일까?", "5시 55분", "6시 5분", "6시 55분"], ["g22-time-10", 10, "1시간 20분은 몇 분일까?", "80분", "120분", "70분"], ["g22-time-11", 11, "4시에 책을 읽기 시작해서 4시 40분에 끝냈어. 책을 읽은 시간은 얼마일까?", "40분", "4분", "1시간 40분"], ["g22-time-12", 12, "2시 30분에 출발해서 1시간 뒤에 도착했어. 도착한 시각은 몇 시 몇 분일까?", "3시 30분", "2시 31분", "1시 30분"], ["g22-time-13", 13, "하루는 몇 시간일까?", "24시간", "12시간", "60시간"], ["g22-time-14", 14, "전날 밤 12시부터 낮 12시까지를 뭐라고 할까?", "오전", "오후", "저녁"], ["g22-time-15", 15, "낮 12시부터 밤 12시까지를 뭐라고 할까?", "오후", "오전", "아침"], ["g22-time-16", 16, "오전 11시에서 2시간이 지나면 몇 시일까?", "오후 1시", "오전 1시", "오후 3시"], ["g22-time-17", 17, "일주일은 며칠일까?", "7일", "5일", "10일"], ["g22-time-18", 18, "1년은 몇 개월일까?", "12개월", "10개월", "7개월"], ["g22-time-19", 19, "다음 중 날수가 30일인 달은 뭘까?", "4월", "1월", "3월"], ["g22-time-20", 20, "이달 1일이 월요일이면 같은 달 8일은 무슨 요일일까?", "월요일", "화요일", "일요일"]]}];
+window.__boardStep='ODAP_OK';
+const ODAP_OK=!/googleusercontent|script\.google/.test(location.hostname||'');
+window.__boardStep='UTQ';
+let UTQ=null;
+window.__boardStep='utChild';
+function utChild(k){const i=S.cfg.kids.findIndex(x=>x.id===k.id);return i===0?'first':i===1?'second':''}
+window.__boardStep='utSetOf';
+function utSetOf(k){return UTSETS.find(s=>s.kid===k.name)||(utChild(k)==='first'?UTSETS[0]:utChild(k)==='second'?UTSETS[1]:null)}
+window.__boardStep='utRes';
+function utRes(k,s){const x=simK(k);x.ut=x.ut||{};return x.ut[s.id]=x.ut[s.id]||{}}
+window.__boardStep='utLeft';
+function utLeft(k){const s=utSetOf(k);if(!s)return[];const r=utRes(k,s);return s.qs.filter(q=>!r[q[0]])}
+window.__boardStep='lsJ';
+function lsJ(key,d){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?d:v}catch(e){return d}}
+window.__boardStep='odapDue';
+function odapDue(k){if(!ODAP_OK)return false;const c=utChild(k);if(!c)return false;const due=lsJ('odap_due',{})||{},inb=lsJ('odap_inbox',[]);
+  return !!((due[c]&&due[c]<=today())||(Array.isArray(inb)&&inb.some(q=>q&&q.child===c)))}
+window.__boardStep='odapDot';
+function odapDot(k){return odapDue(k)?'<i class="odot" aria-label="다시 풀 문제 있음"></i>':''}
+window.__boardStep='utExtra';
+function utExtra(k){return utLeft(k).length>0||(ODAP_OK&&!!utChild(k))}
+window.__boardStep='utCards';
+function utCards(k){const s=utSetOf(k),n=utLeft(k).length,c=utChild(k);let h='';
+  if(s&&n)h+=`<button data-ut="1" class="utcard"><span class="ui">📝</span><b>${esc(s.name)}</b><small>${n===s.qs.length?`${n}문제, 딱 한 번만 풀어. 중간에 멈춰도 돼.`:`남은 문제 ${n}개. 이어서 풀자!`}</small></button>`;
+  if(ODAP_OK&&c)h+=`<a class="utcard odapc" href="odap/?c=${c}"><span class="ui">📒</span><b>오답노트</b><small>${odapDue(k)?'다시 풀 문제가 기다리고 있어!':'틀린 문제를 다시 풀어 봐.'}</small>${odapDot(k)}</a>`;
+  return h}
+window.__boardStep='utShuf';
+function utShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+window.__boardStep='utStart';
+function utStart(k){const s=utSetOf(k);if(!s)return;UTQ={k:k.id,s,q:null,opts:null,pick:null,r:0,w:0};$('pickT').textContent='📝 '+s.name;utNext()}
+window.__boardStep='utNext';
+function utNext(){const k=S.cfg.kids.find(x=>x.id===UTQ.k);const left=utLeft(k);if(!left.length){utEnd();return}
+  const q=left[0];UTQ.q=q;UTQ.pick=null;UTQ.opts=utShuf([q[3],q[4],q[5]]);utDraw()}
+window.__boardStep='utDraw';
+function utDraw(){const z=UTQ,q=z.q,k=S.cfg.kids.find(x=>x.id===z.k),left=utLeft(k).length,tot=z.s.qs.length;
+  const ok=z.pick!=null&&z.opts[z.pick]===q[3];
+  let fb='';if(z.pick!=null){const last=!left;fb=`<p class="fb">${ok?'맞았어! 👍':`아쉬워! 정답: <b>${esc(q[3])}</b><br>오답노트에 넣어 둘게.`}</p><div class="endbt">${last?'':'<button data-utx="1">그만하고 나중에 할래</button>'}<button class="primary" data-utn="1">${last?'결과 보기':'다음 문제'}</button></div>`}
+  $('pickB').innerHTML=`<div class="uttop"><span>${q[1]}번 문제</span><span>남은 문제 ${left}개 / ${tot}개</span></div><p class="qq">${esc(q[2])}</p><div class="opts">${z.opts.map((o,i)=>`<button class="op${z.pick!=null?(o===q[3]?' right':i===z.pick?' wrong':''):''}" data-uto="${i}" ${z.pick!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>${fb}${z.pick==null?'<div class="endbt"><button data-utx="1">그만하고 나중에 할래</button></div>':''}`;
+  showPick()}
+window.__boardStep='utAnswer';
+function utAnswer(i){const z=UTQ;if(!z||z.pick!=null)return;const k=S.cfg.kids.find(x=>x.id===z.k),q=z.q;z.pick=i;const ok=z.opts[i]===q[3];
+  utRes(k,z.s)[q[0]]=ok?'r':'w';if(ok)z.r++;else{z.w++;utInbox(k,z.s,q,z.opts,i)}save();ding(ok);utDraw()}
+window.__boardStep='utInbox';
+function utInbox(k,s,q,opts,i){const c=utChild(k);if(!c)return;let inb=lsJ('odap_inbox',[]);if(!Array.isArray(inb))inb=[];if(inb.some(e=>e&&e.id===q[0]))return;
+  inb.push({id:q[0],child:c,date:today(),set:s.name,qid:q[1]+'번',question:q[2],choices:opts.slice(),answer:opts.indexOf(q[3]),picked:i,image:''});
+  try{localStorage.setItem('odap_inbox',JSON.stringify(inb))}catch(e){}}
+window.__boardStep='utEnd';
+function utEnd(){const z=UTQ,k=S.cfg.kids.find(x=>x.id===z.k),r=utRes(k,z.s),tot=z.s.qs.length,right=z.s.qs.filter(q=>r[q[0]]==='r').length,wrong=tot-right,c=utChild(k);
+  UTQ=null;$('pickB').innerHTML=`<div class="endpor">${portrait(k,right>=tot*.6?'proud':'normal')}</div><p class="qq">${esc(z.s.name)} 다 풀었어! ${tot}문제 중에 ${right}개 맞았어.</p><p class="fb">${wrong?`틀린 ${wrong}문제는 오답노트에 들어갔어. 거기서 왜 틀렸는지 적고 다시 풀어 보자.`:'하나도 안 틀렸어. 정말 대단해!'}</p><div class="endbt">${wrong&&ODAP_OK&&c?`<a class="btn2" href="odap/?c=${c}">📒 오답노트 열기</a>`:''}<button class="primary" data-fin>좋아!</button></div>`;
+  if(right>=tot*.6)confetti(k.color);showPick()}
+window.__boardStep='utClick';
+function utClick(b){if(b.dataset.ut){const k=S.cfg.kids.find(x=>x.id===PK.k);if(k)utStart(k);return true}
+  if(!UTQ)return false;
+  if(b.dataset.uto!=null){utAnswer(+b.dataset.uto);return true}
+  if(b.dataset.utn){utNext();return true}
+  if(b.dataset.utx){UTQ=null;closePick();return true}
+  return false}
 // ===== 알림장 (하이클래스 알림장 붙여 넣기) =====
 var NKEY='kinBoard.notice';
 var NT=(()=>{try{return JSON.parse(localStorage.getItem(NKEY)||'{}')||{}}catch(e){return {}}})();
