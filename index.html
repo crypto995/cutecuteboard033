@@ -842,6 +842,8 @@ h5.tier{margin:8px 0 2px;font-size:14px;font-family:Jua!important;font-weight:40
 @media(max-width:560px){.srbig{grid-template-columns:1fr}.srbig button{min-height:110px}}
 .srback{margin-bottom:6px;padding:8px 12px;border-radius:12px;background:#fff;border:2px solid #ffc6dc;color:#7a3355}
 .qchoose button .ui{font-size:44px;line-height:1}
+.hjmean{margin:0 0 8px;background:#f0fbf2;border:1px solid #bfe6c8;border-radius:12px;padding:8px 10px;line-height:1.5;font-size:15px}.hjmean b{color:#2f7a45;margin-right:4px}
+.hjfull{font-family:serif;font-size:22px;color:#1f3a2a}
 </style>
 <style>
 /* 살림 보드 스타일: 파란 띠, 노란 별, 픽셀 캐릭터, Jua 제목 */
@@ -3225,16 +3227,16 @@ function hjMakeTest(w){const cs=[];for(let d=0;d<5;d++){const dd=hjDay(w,d);if(d
     if(i%2===0){const opts=hjShuf([c,...o]).map(hjHE);qs.push({t:'a',c:c[0],big:c[0],q:'이 한자의 뜻(훈)과 소리(음)는 뭘까?',opts,ans:opts.indexOf(hjHE(c))})}
     else{const opts=hjShuf([c,...o]).map(z=>z[0]);qs.push({t:'b',c:c[0],big:'',q:`'${hjHE(c)}'${hasB(c[1])?'은':'는'} 어떤 한자일까?`,opts,ans:opts.indexOf(c[0]),han:1})}});
   hjShuf(cs).slice(0,5).forEach(c=>{const o=hjShuf(cs.filter(z=>z!==c&&!c[11].includes(z[0]))).slice(0,3);const opts=hjShuf([c,...o]).map(z=>z[0]);
-    qs.push({t:'c',c:c[0],big:'',q:`빈칸에 들어갈 한자는? ${c[11].split(c[0]).join('□')} (${c[12]})`,opts,ans:opts.indexOf(c[0]),han:1})});
+    qs.push({t:'c',c:c[0],big:'',q:`빈칸에 들어갈 한자는? ${c[11].split(c[0]).join('□')} (${c[12]})`,mean:c[13],full:c[11],opts,ans:opts.indexOf(c[0]),han:1})});
   return qs}
 window.__boardStep='hjTestView';
 function hjTestView(k){const z=HJT;if(z.i>=z.qs.length){const n=z.r;return `<div class="hjtest0"><h5>${n>=12?'🎉':'👍'} ${z.w+1}주차 테스트 끝!</h5><p>15문제 중에 <b>${n}</b>개 맞았어.${n===15?' 하나도 안 틀렸어, 정말 대단해!':n>=12?' 아주 잘했어!':' 틀린 건 오답노트에서 다시 보자.'}</p><div class="endbt">${n<15&&ODAP_OK&&utChild(k)?`<a class="btn2" href="odap/?c=${utChild(k)}">📒 오답노트 열기</a>`:''}<button type="button" data-hjtest="1">한 번 더 풀기</button><button type="button" class="primary" data-hjend="1">좋아!</button></div></div>`}
   const q=z.qs[z.i],ok=z.pick!=null&&z.pick===q.ans;
-  return `<div class="hjq"><div class="uttop"><span>${z.i+1}번 / 15문제</span><span>맞힌 문제 ${z.r}개</span></div>${q.big?`<p class="hjbig hjqbig">${q.big}</p>`:''}<p class="qq">${esc(q.q)}</p><div class="opts${q.han?' hjhan':''}">${q.opts.map((o,i)=>`<button type="button" class="op${z.pick!=null?(i===q.ans?' right':i===z.pick?' wrong':''):''}" data-hjo="${i}" ${z.pick!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
-  ${z.pick!=null?`<p class="fb">${ok?'맞았어! 👍':`아쉬워! 정답: <b>${esc(q.opts[q.ans])}</b><br>오답노트에 넣어 둘게.`}</p><div class="endbt"><button type="button" class="primary" data-hjn="1">${z.i===z.qs.length-1?'결과 보기':'다음 문제'}</button></div>`:''}</div>`}
+  return `<div class="hjq"><div class="uttop"><span>${z.i+1}번 / 15문제</span><span>맞힌 문제 ${z.r}개</span></div>${q.big?`<p class="hjbig hjqbig">${q.big}</p>`:''}<p class="qq">${esc(q.q)}</p>${q.mean?`<p class="hjmean"><b>뜻</b> ${esc(q.mean)}</p>`:''}<div class="opts${q.han?' hjhan':''}">${q.opts.map((o,i)=>`<button type="button" class="op${z.pick!=null?(i===q.ans?' right':i===z.pick?' wrong':''):''}" data-hjo="${i}" ${z.pick!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+  ${z.pick!=null?`<p class="fb">${ok?'맞았어! 👍':`아쉬워! 정답: <b>${esc(q.opts[q.ans])}</b><br>오답노트에 넣어 둘게.`}${q.full?`<br><span class="hjfull">${esc(q.full)}</span>`:''}</p><div class="endbt"><button type="button" class="primary" data-hjn="1">${z.i===z.qs.length-1?'결과 보기':'다음 문제'}</button></div>`:''}</div>`}
 window.__boardStep='hjInbox';
 function hjInbox(k,z,q){const c=utChild(k);if(!c)return;let inb=lsJ('odap_inbox',[]);if(!Array.isArray(inb))inb=[];const id='hj-'+(z.w+1)+'-'+q.c+'-'+q.t;if(inb.some(e=>e&&e.id===id))return;
-  inb.push({id,child:c,date:today(),set:'한자 '+(z.w+1)+'주차 테스트',qid:q.c,question:(q.big?q.big+' : ':'')+q.q,choices:q.opts.slice(),answer:q.ans,picked:z.pick,image:''});try{localStorage.setItem('odap_inbox',JSON.stringify(inb))}catch(e){}}
+  inb.push({id,child:c,date:today(),set:'한자 '+(z.w+1)+'주차 테스트',qid:q.c,question:(q.big?q.big+' : ':'')+q.q+(q.mean?' / 뜻: '+q.mean:''),choices:q.opts.slice(),answer:q.ans,picked:z.pick,image:''});try{localStorage.setItem('odap_inbox',JSON.stringify(inb))}catch(e){}}
 window.__boardStep='hanjaClick';
 function hanjaClick(b,k){const ds=b.dataset;if(ds.hjw==null&&ds.hjd==null&&ds.hji==null&&!ds.hjk&&!ds.hjtest&&ds.hjo==null&&!ds.hjn&&!ds.hjend)return false;
   const v=hjView(k),h=hjOf(k),x=simK(k);
