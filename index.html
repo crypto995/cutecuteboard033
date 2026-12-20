@@ -3225,7 +3225,7 @@ function utAnswer(i){const z=UTQ;if(!z||z.pick!=null)return;const k=S.cfg.kids.f
   utRes(k,z.s)[q[0]]=ok?'r':'w';if(ok)z.r++;else{z.w++;utInbox(k,z.s,q,z.opts,i)}save();ding(ok);utDraw()}
 window.__boardStep='utInbox';
 function utInbox(k,s,q,opts,i){const c=utChild(k);if(!c)return;let inb=lsJ('odap_inbox',[]);if(!Array.isArray(inb))inb=[];if(inb.some(e=>e&&e.id===q[0]))return;
-  inb.push({id:q[0],child:c,date:today(),set:s.name,qid:q[1]+'번',question:q[2],choices:opts.slice(),answer:opts.indexOf(q[3]),picked:i,image:q[7]?'../utimg/'+q[0]+'.svg':''});
+  inb.push({id:q[0],child:c,date:today(),set:s.name,qid:q[1]+'번',question:q[2],choices:opts.slice(),answer:opts.indexOf(q[3]),picked:i,image:q[7]?'utimg/'+q[0]+'.svg':''});
   try{localStorage.setItem('odap_inbox',JSON.stringify(inb))}catch(e){}}
 window.__boardStep='utEnd';
 function utEnd(){const z=UTQ,k=S.cfg.kids.find(x=>x.id===z.k),r=utRes(k,z.s),tot=z.s.qs.length,right=z.s.qs.filter(q=>r[q[0]]==='r').length,wrong=tot-right,c=utChild(k);
