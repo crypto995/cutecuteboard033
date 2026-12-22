@@ -433,6 +433,7 @@ select{font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(
 .pslots .x{font-size:12px;color:#7a6a5a;padding:0 6px;min-height:26px;background:none}
 .vmenu{flex:0 1 190px;display:flex;flex-direction:column;gap:3px;background:repeating-linear-gradient(45deg,var(--wood) 0 6px,var(--wood2) 6px 12px);border:3px solid var(--gold);border-radius:12px;padding:8px 6px;color:var(--ink2)}
 .vmenu h4{color:#ffe7a6;text-align:center;margin-bottom:2px}
+.vmenu h5.vcat{color:#ffe7a6;font-family:Jua;font-weight:400;font-size:13px;margin:6px 4px 1px;padding-bottom:2px;border-bottom:1px dashed rgba(255,231,166,.45)}.vmenu h5.vcat:first-of-type{margin-top:0}
 .vmenu button{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:4px;text-align:left;background:rgba(255,248,232,.08);color:var(--ink2);border-radius:8px;padding:4px 6px;min-height:44px}
 .vmenu button .ic{grid-row:span 2;font-size:22px;align-self:center}
 .vmenu button b{font-family:Jua!important;font-weight:400;font-size:16px}.vmenu button small{font-size:11px;opacity:.8}
@@ -1463,7 +1464,7 @@ window.__boardStep='ACTS';
 const ACTS=[
  {id:'piano',n:'피아노 연습',ic:'🎹',fx:{piano:3,stress:5,hp:-3},tired:'stress'},
  {id:'swim',n:'수영',ic:'🏊',fx:{swim:3,stress:-6,hp:-12},tired:'hp'},
- {id:'eng',n:'영어 공부',ic:'🔤',fx:{eng:3,stress:6,hp:-4},tired:'stress'},
+ {id:'eng',n:'소리튠 영어',ic:'🔤',fx:{eng:3,stress:6,hp:-4},tired:'stress'},
  {id:'read',n:'책 읽기',ic:'📖',fx:{book:3,stress:-4}},
  {id:'study',n:'숙제',ic:'✏️',fx:{study:3,stress:8,hp:-5},tired:'stress'},
  {id:'aimath',n:'똑똑! 수학탐험대',ic:'🧭',fx:{study:3,stress:4,hp:-3},tired:'stress',app:1},
@@ -1473,6 +1474,8 @@ const ACTS=[
 ];
 window.__boardStep='LEGACY';
 const LEGACY={draw:'piano',move:'swim',help:'rest'};
+window.__boardStep='ACTCATS';
+const ACTCATS=[['학원',['swim','piano']],['공부',['eng','aimath','study']],['독서',['read']],['휴식',['rest','town']]];
 window.__boardStep='PLACES';
 const PLACES=[
  {id:'lib',n:'도서관',ic:'📚',fx:{book:2,stress:-4},x:22,y:45},
@@ -2228,8 +2231,8 @@ function slotRows(k,x,n){const P=planOf(x,UI.day),fut=!isToday(UI.day);return Ar
   return `<li class="${sel?'sel':''}"><span class="no">${i+1}</span><span class="ic">${it.ic}</span><span class="nm"><b>${esc(it.n)}</b><small>${it.fx?esc(fxText(it.fx)):esc(modeOf(k)==='fish'?'퀴즈를 맞히면 물고기를 낚아요':'퀴즈로 몬스터와 겨뤄요')}</small></span><span class="bt">${!fut&&s.a==='aimath'&&!x.plan.done[i]?'<button class="x aiapp" data-aiapp="1">앱 열기</button>':''}${fut?'':`<button class="go" data-go="${esc(k.id)}" data-s="${i}">${s.a==='quest'?(modeOf(k)==='fish'?'낚시 가자!':'출발!'):'했어!'}</button>`}<button class="x" data-ps="${i}">바꾸기</button>${fut?`<button class="x" data-clr="${i}">빼기</button>`:''}</span></li>`}).join('')}
 window.__boardStep='planPop';
 function planPop(k,x,n){
-  const menu=UI.slot==null?'':`<div class="vmenu"><h4>${UI.slot+1}번째 시간</h4>${ACTS.filter(a0=>a0.id!=='quest').map(a0=>{const a=actOf(a0.id,k),why=blockedDay(x,a,UI.day);const sub=a.fx?fxText(a.fx):a.id==='town'?'마을 지도에서 골라요':modeOf(k)==='fish'?'퀴즈로 물고기 낚기':'퀴즈로 몬스터와 겨루기';
-    return `<button data-act="${a.id}" ${why?'disabled':''}><span class="ic">${a.ic}</span><b>${esc(a.n)}</b><small>${esc(why||sub)}</small></button>`}).join('')}<button class="cancel" data-ps="-1">그만 고르기</button></div>`;
+  const menu=UI.slot==null?'':`<div class="vmenu"><h4>${UI.slot+1}번째 시간</h4>${ACTCATS.map(([cn,ids])=>`<h5 class="vcat">${cn}</h5>`+ids.map(id=>ACTS.find(z=>z.id===id)).filter(Boolean).map(a0=>{const a=actOf(a0.id,k),why=blockedDay(x,a,UI.day);const sub=a.fx?fxText(a.fx):a.id==='town'?'마을 지도에서 골라요':modeOf(k)==='fish'?'퀴즈로 물고기 낚기':'퀴즈로 몬스터와 겨루기';
+    return `<button data-act="${a.id}" ${why?'disabled':''}><span class="ic">${a.ic}</span><b>${esc(a.n)}</b><small>${esc(why||sub)}</small></button>`}).join('')).join('')}<button class="cancel" data-ps="-1">그만 고르기</button></div>`;
   return `<div class="pop plan2" role="dialog" aria-label="하루 계획">${monthCal(x)}<div class="pslots${n>5?' many':''}"><h4>${isToday(UI.day)?'오늘의 계획':esc(dayName(UI.day))+' 미리 계획'}</h4><ol>${slotRows(k,x,n)}</ol>${isToday(UI.day)?'':'<button class="back" data-day="'+today()+'">오늘 계획으로 돌아가기</button>'}</div>${menu}<button class="popx" data-mode="room" aria-label="닫기">✕</button></div>`}
 window.__boardStep='bookPop';
 function bookPop(k,x){const fishN=Object.values(x.fish).reduce((a,b)=>a+b,0);
