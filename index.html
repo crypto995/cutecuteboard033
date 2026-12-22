@@ -1466,6 +1466,7 @@ const ACTS=[
  {id:'eng',n:'영어 공부',ic:'🔤',fx:{eng:3,stress:6,hp:-4},tired:'stress'},
  {id:'read',n:'책 읽기',ic:'📖',fx:{book:3,stress:-4}},
  {id:'study',n:'숙제',ic:'✏️',fx:{study:3,stress:8,hp:-5},tired:'stress'},
+ {id:'aimath',n:'똑똑! 수학탐험대',ic:'🧭',fx:{study:3,stress:4,hp:-3},tired:'stress',app:1},
  {id:'rest',n:'쉬기',ic:'😴',fx:{hp:20,stress:-12}},
  {id:'town',n:'마을 나들이',ic:'🗺️',once:1},
  {id:'quest',n:'퀴즈 모험',ic:'⚔️'}
@@ -2224,7 +2225,7 @@ function slotRows(k,x,n){const P=planOf(x,UI.day),fut=!isToday(UI.day);return Ar
   if(!s)return `<li class="${sel?'sel':''}"><span class="no">${i+1}</span><button class="pick" data-ps="${i}">＋ 무엇을 할까?</button></li>`;
   const it=slotItem(s,k);
   if(d)return `<li class="dn"><span class="no">${i+1}</span><span class="ic">${it.ic}</span><span class="nm"><b>${esc(it.n)}</b><small>${esc(typeof d==='string'?d:'했어요')}</small></span><span class="ok">✓</span></li>`;
-  return `<li class="${sel?'sel':''}"><span class="no">${i+1}</span><span class="ic">${it.ic}</span><span class="nm"><b>${esc(it.n)}</b><small>${it.fx?esc(fxText(it.fx)):esc(modeOf(k)==='fish'?'퀴즈를 맞히면 물고기를 낚아요':'퀴즈로 몬스터와 겨뤄요')}</small></span><span class="bt">${fut?'':`<button class="go" data-go="${esc(k.id)}" data-s="${i}">${s.a==='quest'?(modeOf(k)==='fish'?'낚시 가자!':'출발!'):'했어!'}</button>`}<button class="x" data-ps="${i}">바꾸기</button>${fut?`<button class="x" data-clr="${i}">빼기</button>`:''}</span></li>`}).join('')}
+  return `<li class="${sel?'sel':''}"><span class="no">${i+1}</span><span class="ic">${it.ic}</span><span class="nm"><b>${esc(it.n)}</b><small>${it.fx?esc(fxText(it.fx)):esc(modeOf(k)==='fish'?'퀴즈를 맞히면 물고기를 낚아요':'퀴즈로 몬스터와 겨뤄요')}</small></span><span class="bt">${!fut&&s.a==='aimath'&&!x.plan.done[i]?'<button class="x aiapp" data-aiapp="1">앱 열기</button>':''}${fut?'':`<button class="go" data-go="${esc(k.id)}" data-s="${i}">${s.a==='quest'?(modeOf(k)==='fish'?'낚시 가자!':'출발!'):'했어!'}</button>`}<button class="x" data-ps="${i}">바꾸기</button>${fut?`<button class="x" data-clr="${i}">빼기</button>`:''}</span></li>`}).join('')}
 window.__boardStep='planPop';
 function planPop(k,x,n){
   const menu=UI.slot==null?'':`<div class="vmenu"><h4>${UI.slot+1}번째 시간</h4>${ACTS.filter(a0=>a0.id!=='quest').map(a0=>{const a=actOf(a0.id,k),why=blockedDay(x,a,UI.day);const sub=a.fx?fxText(a.fx):a.id==='town'?'마을 지도에서 골라요':modeOf(k)==='fish'?'퀴즈로 물고기 낚기':'퀴즈로 몬스터와 겨루기';
@@ -2244,7 +2245,7 @@ function talk(k,x,n,ex){const m=SIMMSG[k.id];let line,btn='';
   else if(UI.mode==='duty')line=x.dutyPrev?'지난주 내 담당을 돌아보자. 어땠는지 골라 줘.':dutyR(dutyOf(k).rid)?'내가 맡은 일은 내가 챙겨! 힘들면 "도와줘"를 눌러도 돼.':'이번 주에 내가 맡을 일을 하나 골라 봐.';
   else if(UI.mode==='plan')line=UI.slot!=null?`${isToday(UI.day)?'':dayName(UI.day)+', '}${UI.slot+1}번째 시간에 뭘 할까? 오른쪽에서 골라 줘.`:isToday(UI.day)?'빈칸을 눌러서 오늘 할 일을 골라 줘. 달력에서 다른 날을 누르면 미리 짤 수 있어.':`${dayName(UI.day)}에 할 일을 미리 골라 줘. 그날이 되면 오늘 계획으로 나와.`;
   else if(next!=null){const it=slotItem(x.plan.slots[next],k);line=(m&&Date.now()-m.at<120000?m.t+' ':x.plan.pre&&!doneN?'미리 짜 둔 계획이 있어! ':'')+`다음은 ${it.n}! 다 하면 '${x.plan.slots[next].a==='quest'?(modeOf(k)==='fish'?'낚시 가자!':'출발!'):'했어!'}'를 눌러 줘.`;
-    btn=`<button class="go" data-go="${esc(k.id)}" data-s="${next}">${x.plan.slots[next].a==='quest'?(modeOf(k)==='fish'?'낚시 가자!':'출발!'):'했어!'}</button>`}
+    btn=`${x.plan.slots[next].a==='aimath'?'<button class="go aiapp" data-aiapp="1">🧭 앱 열기</button>':''}<button class="go" data-go="${esc(k.id)}" data-s="${next}">${x.plan.slots[next].a==='quest'?(modeOf(k)==='fish'?'낚시 가자!':'출발!'):'했어!'}</button>`;if(x.plan.slots[next].a==='aimath')line=line.replace('다 하면','앱 열기로 수학탐험대를 하고, 다 하면')}
   else if(m&&Date.now()-m.at<120000){line=m.t;if(filled<n)btn=`<button class="go" data-mode="plan">계획 짜기</button>`}
   else if(filled&&doneN>=filled&&filled>=n)line='오늘 계획을 다 했어! 정말 멋져.';
   else {line='오늘은 뭘 할까? 계획을 세워 보자. 퀴즈는 메뉴에서 언제든 할 수 있어.';btn=`<button class="go" data-mode="plan">계획 짜기</button>`}
@@ -2403,6 +2404,7 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(b.dataset.ps!=null){const i=+b.dataset.ps;UI.slot=i<0||UI.slot===i?null:i;renderPlan();return}
   if(b.dataset.act&&UI.slot!=null){if(b.dataset.act==='town'){UI.mode='map';renderPlan();return}setSlot(k,UI.slot,{a:b.dataset.act});UI.slot=null;render();return}
   if(b.dataset.pl){pickPlace(k,b.dataset.pl);return}
+  if(b.dataset.aiapp){aiOpen();return}
   if(b.dataset.go){const kk=S.cfg.kids.find(x=>x.id===b.dataset.go);if(kk)goSlot(kk,+b.dataset.s);return}});
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PK)return;
   if(OUT){if(b.dataset.oc!=null){outChoose(+b.dataset.oc);return}if(b.hasAttribute('data-ohome')||b.id==='pickX'){outHome();return}return}
@@ -2865,6 +2867,15 @@ function menu2(k){const ms=modesOf(k),qt=ms.length>1?'퀴즈 놀이':QMODES[ms[0
     ['상태창',`<button data-mode="book" class="${on('book')}">기록장</button>`]];
   const g=([h,b])=>`<div class="mg"><h6>${h}</h6><div class="mgb">${b}</div></div>`;
   return `<nav class="menu2 mside L" aria-label="계획과 공부">${G.slice(0,2).map(g).join('')}</nav><nav class="menu2 mside R" aria-label="휴식과 상태창">${G.slice(2).map(g).join('')}</nav>${tog}`}
+
+/* 똑똑! 수학탐험대 앱 열기: 안드로이드에서는 앱을 바로 열어 보고, 안 되면 Play 스토어 앱 화면으로 가요 */
+const AIMATH_PKG='com.cemware.aimath';
+window.__boardStep='aiStore';
+function aiStore(){return 'https:'+'/'+'/play.google.com/store/apps/details?id='+AIMATH_PKG}
+window.__boardStep='aiOpen';
+function aiOpen(){const ua=navigator.userAgent||'';
+  if(/Android/i.test(ua)){location.href='intent:'+'/'+'/#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+AIMATH_PKG+';S.browser_fallback_url='+encodeURIComponent(aiStore())+';end';return}
+  window.open(aiStore(),'_blank')}
 window.__boardStep='TALK';
 const TALK=[
 {"l": [["👧", "미나", "What time is it now?"], ["👦", "준", "It's ten to four."], ["👧", "미나", "Oh no! My piano lesson starts at four."]], "tr": ["지금 몇 시야?", "4시 10분 전이야.", "이런! 내 피아노 수업이 4시에 시작해."], "q": "미나의 피아노 수업은 몇 시에 시작하나요?", "a": "4시", "o": ["3시 50분", "10시"]},
@@ -3232,7 +3243,7 @@ function utEnd(){const z=UTQ,k=S.cfg.kids.find(x=>x.id===z.k),r=utRes(k,z.s),tot
   UTQ=null;$('pickB').innerHTML=`<div class="endpor">${portrait(k,right>=tot*.6?'proud':'normal')}</div><p class="qq">${esc(z.s.name)} 다 풀었어! ${tot}문제 중에 ${right}개 맞았어.</p><p class="fb">${wrong?`틀린 ${wrong}문제는 오답노트에 들어갔어. 거기서 왜 틀렸는지 적고 다시 풀어 보자.`:'하나도 안 틀렸어. 정말 대단해!'}</p><div class="endbt">${wrong&&ODAP_OK&&c?`<a class="btn2" href="odap/?c=${c}">📒 오답노트 열기</a>`:''}<button class="primary" data-fin>좋아!</button></div>`;
   if(right>=tot*.6)confetti(k.color);showPick()}
 window.__boardStep='utClick';
-function utClick(b){if(b.dataset.sr!=null){PK.sec=b.dataset.sr;$('pickB').innerHTML=srView(S.cfg.kids.find(x=>x.id===PK.k),PK.sec);return true}
+function utClick(b){if(b.dataset.aiapp){aiOpen();return true}if(b.dataset.sr!=null){PK.sec=b.dataset.sr;$('pickB').innerHTML=srView(S.cfg.kids.find(x=>x.id===PK.k),PK.sec);return true}
   if(b.dataset.hj){const kk=S.cfg.kids.find(x=>x.id===PK.k);closePick();if(kk){const v=hjView(kk);v.w=hjWeekNow(kk);v.d=b.dataset.hj==='test'?5:hjDayNow();v.i=0}UI={mode:'hanja',slot:null,day:null,mon:0};HJT=null;renderPlan();return true}
   if(b.dataset.ut){const k=S.cfg.kids.find(x=>x.id===PK.k);if(k)utStart(k,b.dataset.ut);return true}
   if(!UTQ)return false;
@@ -3246,7 +3257,7 @@ function hjCardBtnOld(k){const h=hjOf(k),d=hjDayNow(),dd=d<5?hjDay(hjWeekNow(k),
 window.__boardStep='srView';
 function srView(k,sec){const ms=modesOf(k),back='<button class="srback" data-sr="">◀ 공부방으로</button>';
   if(sec==='quiz'){const tired=simK(k).st.hp<10;return `<div class="studyroom">${back}<h5>🎯 통합퀴즈</h5>${tired?'<p class="srnote">힘이 없어서 퀴즈는 쉬고 나서 하자. 하루 계획에 쉬기를 넣어 봐.</p>':''}<div class="qchoose">${ms.map(m=>`<button data-qm="${m}" ${tired?'disabled':''}>${qArt(m)}<b>${QMODES[m][0]} ${QMODES[m][1]}</b><small>${QDESC[m]}</small></button>`).join('')}</div></div>`}
-  if(sec==='math')return `<div class="studyroom">${back}<h5>➗ 수학</h5><div class="qchoose">${utCards(k,'math')||'<p class="srnote">수학 문제는 준비 중이야.</p>'}</div></div>`;
+  if(sec==='math')return `<div class="studyroom">${back}<h5>➗ 수학</h5><div class="qchoose">${utCards(k,'math')}<button data-aiapp="1" class="utcard aic"><span class="ui">🧭</span><b>똑똑! 수학탐험대</b><small>앱을 열어서 해 봐. 다 하면 하루 계획에서 '했어!'를 눌러 줘.</small></button></div></div>`;
   if(sec==='sci')return `<div class="studyroom">${back}<h5>🔬 과학</h5><div class="qchoose">${utCards(k,'sci')||'<p class="srnote">과학 문제는 준비 중이야.</p>'}</div></div>`;
   if(sec==='hj'){const h=hjOf(k),d=hjDayNow(),dd=d<5?hjDay(hjWeekNow(k),d):null,n=dd?dd[1].filter(c=>h.know[c[0]]).length:0,t=h.test[hjWeekNow(k)];
     return `<div class="studyroom">${back}<h5>🀄 한자</h5><div class="qchoose"><button data-hj="day" class="utcard hjc"><span class="ui hjui">字</span><b>오늘의 한자</b><small>${dd?`${dd[1].map(c=>c[0]).join(' ')} · ${n}/5 익혔어. 사자성어도 같이 봐!`:'오늘은 주말이야. 이번 주 한자를 다시 볼 수 있어.'}</small></button><button data-hj="test" class="utcard hjc"><span class="ui">🏆</span><b>주말 총정리 테스트</b><small>${t?`제일 잘한 점수 ${t.best}/15`:'이번 주 25자로 15문제!'}</small></button></div></div>`}
